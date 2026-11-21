@@ -8,8 +8,11 @@ import { SelectModule } from '@openng/optimus-ui/select';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { InputMaskModule } from '@openng/optimus-ui/inputmask';
 import { dateValidator } from '@app/validators';
+import { ToastModule } from '@openng/optimus-ui/toast';
+import { MessageService } from '@openng/optimus-ui/api';
 import { AvatarUploader } from '../ui';
 import { EUserRole } from '@app/enums';
+import { UserMenu } from './user-menu/user-menu';
 
 @Component({
   imports: [
@@ -20,7 +23,10 @@ import { EUserRole } from '@app/enums';
     SelectModule,
     InputMaskModule,
     AvatarUploader,
+    UserMenu,
+    ToastModule,
   ],
+  providers: [MessageService],
   selector: 'app-auth',
   styleUrl: './auth.scss',
   templateUrl: './auth.html',
@@ -31,6 +37,7 @@ export class Auth implements OnInit {
   private _eyeColorService = inject(EyeColor);
   private _authService = inject(AuthService);
   private _destroyRef = inject(DestroyRef);
+  private _messageService = inject(MessageService);
 
   currentUser = signal<any>(null);
   visible = signal(false);
@@ -59,23 +66,35 @@ export class Auth implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
-    const user = await this._supabaseService.getUser();
     const eyeColors = await this._eyeColorService.getList();
 
-    this.currentUser.set(user);
     this.eyeColors.set(eyeColors);
 
+    await this._loadCurrentProfile();
+
     const { data } = this._supabaseService.authChanges((event, session) => {
-      if (session?.user.is_anonymous) {
+      if (event === 'SIGNED_OUT' || !session || session.user.is_anonymous) {
         this.currentUser.set(null);
-      } else {
-        this.currentUser.set(session?.user);
+
+        return;
+      }
+
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+        void this._loadCurrentProfile();
       }
     });
 
     this._destroyRef.onDestroy(() => {
       data.subscription.unsubscribe();
     });
+  }
+
+  private async _loadCurrentProfile(): Promise<void> {
+    try {
+      this.currentUser.set(await this._authService.getCurrentProfile());
+    } catch {
+      this.currentUser.set(null);
+    }
   }
 
   getLoginFormControl(controlName: string) {
@@ -117,25 +136,42 @@ export class Auth implements OnInit {
 
   async onLogin() {
     try {
-      const { email, password } = this.loginForm.getRawValue();
+      if (this.loginForm.invalid) {
+        this.loginForm.markAllAsTouched();
+
+        return;
+      }
+
+      const data = this.loginForm.getRawValue();
+
+      if (!data.email || !data.password) return;
 
       this.loginForm.markAsPending();
 
       this.isLoginLoading.set(true);
 
       const user = await this._authService.login({
-        email: email,
-        password: password,
+        email: data.email,
+        password: data.password,
       });
 
-      if (user.user.user_metadata['role'] == 'admin') {
+      const role = user.user_metadata['role'] ?? user.app_metadata?.['role'];
+
+      if (role === EUserRole.Admin) {
         await this._router.navigateByUrl('/admin');
+      } else if (role === EUserRole.Employee) {
+        await this._router.navigateByUrl('/employee');
       }
+
+      this.close();
     } catch {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'El correo electrónico o la contraseña ingresados no son correctos.',
+      });
     } finally {
       this.isLoginLoading.set(false);
-
-      this.visible.set(false);
     }
   }
 
@@ -148,7 +184,17 @@ export class Auth implements OnInit {
       this.isRegisterLoading.set(true);
 
       await this._authService.register(data, EUserRole.Customer);
-    } catch {
+    } catch (error) {
+      const detail =
+        error instanceof Error && error.message.includes('already registered')
+          ? 'Ya existe una cuenta con ese correo electrónico.'
+          : 'No se pudo crear la cuenta. Intentá de nuevo.';
+
+      this._messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail,
+      });
     } finally {
       this.isRegisterLoading.set(false);
 

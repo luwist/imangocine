@@ -15,7 +15,7 @@ import { Toast } from '@openng/optimus-ui/toast';
   providers: [MessageService],
 })
 export class FoodStep {
-  combos = signal<any[]>([]);
+  menu = signal<any[]>([]);
   loading = signal<boolean>(true);
 
   private readonly _messageService = inject(MessageService);
@@ -23,21 +23,9 @@ export class FoodStep {
 
   readonly skeletonItems = Array.from({ length: 12 });
 
-  private _destroyRef = inject(DestroyRef);
-
   private readonly _checkoutSummary = inject(CheckoutSummary);
 
   combosSelected: any[] = [];
-
-  constructor() {
-    effect(() => {
-      document.body.classList.toggle('is-locked', this.loading());
-    });
-
-    this._destroyRef.onDestroy(() => {
-      document.body.classList.remove('is-locked');
-    });
-  }
 
   quantityOf(id: string): number {
     return this._checkoutSummary.quantityOf(id);
@@ -58,9 +46,11 @@ export class FoodStep {
   }
 
   async ngOnInit() {
-    const candyBar = await this._candyBarService.getGroupedCombos();
+    const candyBar = await this._candyBarService.getFoodMenu();
 
-    this.combos.set(candyBar);
+    this.menu.set(candyBar);
+
+    console.log(candyBar);
 
     this.loading.set(false);
   }

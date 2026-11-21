@@ -1,0 +1,79 @@
+<section class="my-movies">
+  <div class="container__header">
+    <h1 class="container__title">Mis películas</h1>
+    @if (!loading() && history().length) {
+      <span class="my-movies__count">{{ history().length }} películas vistas</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="my-movies__status">Cargando tus películas...</p>
+  } @else if (error()) {
+    <div class="my-movies__empty">
+      <p class="my-movies__empty-title">No se pudieron cargar tus películas</p>
+      <p class="my-movies__empty-description">Intentá nuevamente más tarde.</p>
+      <a class="primary-action" routerLink="/">Volver al inicio</a>
+    </div>
+  } @else if (history().length) {
+    <div class="my-movies__grid">
+      @for (item of history(); track item.id) {
+        <article class="my-movies__card">
+          <a class="my-movies__poster-link" [routerLink]="['/movie', item.slug]">
+            @if (item.poster) {
+              <img class="my-movies__poster" [src]="item.poster" [alt]="item.title" />
+            } @else {
+              <div class="my-movies__poster my-movies__poster--placeholder">{{ item.title }}</div>
+            }
+          </a>
+
+          <div class="my-movies__body">
+            <a class="my-movies__title" [routerLink]="['/movie', item.slug]">{{ item.title }}</a>
+
+            <div class="my-movies__meta">
+              <span>{{ item.watchedAt | date: "d 'de' MMMM 'de' yyyy" }}</span>
+              @if (item.room) {
+                <span>{{ item.room }}</span>
+              }
+              @if (item.duration) {
+                <span>{{ item.duration | minuteToHours }}</span>
+              }
+            </div>
+
+            @if (item.seatCodes.length) {
+              <p class="my-movies__seats">Asientos: {{ item.seatCodes.join(', ') }}</p>
+            }
+
+            <div class="my-movies__rating">
+              <span class="my-movies__rating-label">Tu calificación</span>
+              <div class="my-movies__stars">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+                    <path
+                      d="M10 1.5 12.3 6.4 17.7 7.1 14 10.7 14.9 16.1 10 13.5 5.1 16.1 6 10.7 2.3 7.1 7.7 6.4 10 1.5Z"
+                      [attr.fill]="star <= item.rating ? '#E8C644' : '#282837'"
+                    />
+                  </svg>
+                }
+              </div>
+              @if (item.rating) {
+                <span class="my-movies__rating-value">{{ item.rating }}/5</span>
+              } @else {
+                <a class="my-movies__rate-link" [routerLink]="['/movie', item.slug]">
+                  Sin calificar
+                </a>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="my-movies__empty">
+      <p class="my-movies__empty-title">Todavía no viste ninguna película</p>
+      <p class="my-movies__empty-description">
+        Cuando compres una entrada, vas a poder verla acá con tu calificación.
+      </p>
+      <a class="primary-action" routerLink="/">Ver cartelera</a>
+    </div>
+  }
+</section>

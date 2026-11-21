@@ -5,10 +5,13 @@ import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PosterUpload } from '@app/components';
-import { Genre, Movie, MovieGenre, Storage } from '@app/services';
+import { Genre, MovieRequestDTO } from '@app/dto';
+import { GenreService, MovieService } from '@app/services';
 import { InputMaskModule } from '@openng/optimus-ui/inputmask';
-import { parseDate } from '@app/utils';
+import { ToastModule } from '@openng/optimus-ui/toast';
+import { MessageService } from '@openng/optimus-ui/api';
 import { ActivatedRoute, Router } from '@angular/router';
+import { dateValidator } from '@app/validators';
 
 @Component({
   imports: [
@@ -19,7 +22,9 @@ import { ActivatedRoute, Router } from '@angular/router';
     SelectButtonModule,
     PosterUpload,
     InputMaskModule,
+    ToastModule,
   ],
+  providers: [MessageService],
   selector: 'app-create-movie',
   styleUrl: './create-movie.scss',
   templateUrl: './create-movie.html',
@@ -27,12 +32,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 export class CreateMovie implements OnInit {
   private _router = inject(Router);
 
-  private _genreService = inject(Genre);
+  private _genreService = inject(GenreService);
 
-  private _movieRepository = inject(Movie);
-  private _movieGenreRepository = inject(MovieGenre);
+  private _movieService = inject(MovieService);
 
-  private _storageService = inject(Storage);
+  private readonly _messageService = inject(MessageService);
 
   readonly ageRatingOptions = [
     { label: 'ATP', value: 0 },
@@ -40,25 +44,54 @@ export class CreateMovie implements OnInit {
     { label: '+18', value: 18 },
   ];
 
-  genres = signal<any[]>([]);
+  readonly releaseTypeOptions = [
+    { label: 'Próximo estreno', value: false },
+    { label: 'Preventa', value: true },
+  ];
+
+  genres = signal<Genre[]>([]);
+
+  submitting = signal(false);
+
+  error = signal<string | null>(null);
 
   form = new FormGroup({
-    poster: new FormControl(null, Validators.required),
-    title: new FormControl('', Validators.required),
-    synopsis: new FormControl('', Validators.required),
-    duration: new FormControl(null, Validators.required),
-    released: new FormControl(null, Validators.required),
-    ageRating: new FormControl(0, Validators.required),
+    poster: new FormControl<File | null>(null, Validators.required),
+    title: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
+    synopsis: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
+    duration: new FormControl<number | null>(null, Validators.required),
+    released: new FormControl<string>('', {
+      nonNullable: true,
+      validators: [Validators.required, dateValidator],
+    }),
+    ageRating: new FormControl<number>(0, {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
     genres: new FormControl<string[]>([], {
       nonNullable: true,
       validators: Validators.required,
     }),
+    presaleEnabled: new FormControl<boolean>(false, { nonNullable: true }),
+    presalePrice: new FormControl<number | null>(null),
+  }, {
+    validators: (group) => {
+      const presaleEnabled = group.get('presaleEnabled')?.value;
+      const presalePrice = group.get('presalePrice')?.value;
+
+      if (!presaleEnabled) return null;
+
+      const invalidPrice =
+        presalePrice === null ||
+        Number.isNaN(Number(presalePrice)) ||
+        Number(presalePrice) <= 0;
+
+      return invalidPrice ? { presalePriceRequired: true } : null;
+    },
   });
 
   async ngOnInit() {
-    const genres = await this._genreService.getList();
-
-    this.genres.set(genres);
+    this.genres.set(await this._genreService.getList());
   }
 
   isGenreSelected(id: string) {
@@ -80,61 +113,65 @@ export class CreateMovie implements OnInit {
     return this.form.get(controlName);
   }
 
-  onPosterSelected(file: any) {
-    this.form.patchValue({
-      poster: file,
-    });
-  }
-
-  private _createSlug(slug: string | null) {
-    if (!slug) return;
-
-    return slug
-      .toLowerCase()
-      .replace(/ñ/g, 'n')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
+  onPosterSelected(file: File | null) {
+    this.form.controls.poster.setValue(file);
   }
 
   async onCreate() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.submitting.set(true);
+    this.error.set(null);
+
     try {
-      console.log('qwewqe');
-      console.log(this.form.invalid);
+      await this._movieService.add(this._buildRequest());
 
-      if (this.form.invalid) return this.form.markAllAsTouched();
-
-      const data: any = this.form.getRawValue();
-
-      const poster = await this._storageService.uploadImage(data.poster);
-
-      console.log(poster);
-
-      const movie = await this._movieRepository.add({
-        title: data.title,
-        synopsis: data.synopsis,
-        poster: poster,
-        duration: data.duration,
-        age_restriction: data.ageRating,
-        released: parseDate(data.released),
-        slug: this._createSlug(data.title),
+      this._messageService.add({
+        severity: 'success',
+        summary: 'Película creada',
+        detail: 'La película se creó correctamente.',
       });
 
-      console.log(movie);
-
-      const genresMovie = data.genres.map((x: any) => {
-        return {
-          movie_id: movie.id,
-          genre_id: x,
-        };
-      });
-
-      await this._movieGenreRepository.add(genresMovie);
-
-      console.log(data);
-      console.log(genresMovie);
       await this._router.navigate(['admin', 'movies']);
-    } catch (error) {}
+    } catch {
+      this.error.set('No se pudo crear la película. Intentá de nuevo.');
+
+      this._messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo crear la película. Intentá de nuevo.',
+      });
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  private _buildRequest(): MovieRequestDTO {
+    const {
+      poster,
+      title,
+      synopsis,
+      duration,
+      released,
+      ageRating,
+      genres,
+      presaleEnabled,
+      presalePrice,
+    } = this.form.getRawValue();
+
+    return {
+      title,
+      synopsis,
+      poster: poster!,
+      duration: String(duration),
+      released,
+      ageRating: String(ageRating),
+      genres,
+      presaleEnabled,
+      presalePrice: presaleEnabled ? Number(presalePrice) : null,
+    };
   }
 }

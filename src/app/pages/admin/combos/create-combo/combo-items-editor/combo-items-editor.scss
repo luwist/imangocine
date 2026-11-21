@@ -1,0 +1,87 @@
+.combo-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__title {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__item {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+  }
+
+  &__card {
+    align-items: center;
+    background: #1D1D1D;
+    border: 1px solid #252527;
+    border-radius: 12px;
+    display: flex;
+    flex: 1;
+    gap: 12px;
+    height: 56px;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+
+  &__remove {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  &__picker {
+    width: 100%;
+  }
+
+  &__add {
+    align-self: flex-start;
+    background: none;
+    border: 0;
+    color: #1d51fe;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+
+  &__total {
+    font-size: 14px;
+    margin: 0;
+  }
+}
+
+.product-option {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+
+  &__image {
+    border-radius: 4px;
+    height: 32px;
+    object-fit: cover;
+    width: 32px;
+  }
+
+  &__label {
+    font-size: 14px;
+  }
+}

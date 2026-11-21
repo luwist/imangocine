@@ -1,3 +1,5 @@
+<p-toast position="bottom-center" />
+
 <div class="container__header">
   <h1 class="container__title">Nueva Película</h1>
 </div>
@@ -6,7 +8,7 @@
   <div class="content">
     <div class="left">
       <div class="field">
-        <label class="field__label">Poster</label>
+        <label class="field__label">Póster</label>
 
         <app-poster-upload (fileChange)="onPosterSelected($event)" />
       </div>
@@ -50,7 +52,7 @@
 
       <div class="fields__row">
         <div class="field">
-          <label class="field__label">Duración (min)</label>
+          <label class="field__label">Duración</label>
 
           <input type="number" pInputText placeholder="Duración" formControlName="duration" />
 
@@ -73,14 +75,64 @@
             pInputMask="99/99/9999"
             placeholder="mm/dd/yyyy"
           />
+
+          @if (
+            getFormControl('released')?.invalid &&
+            (getFormControl('released')?.touched || getFormControl('released')?.dirty)
+          ) {
+            @if (getFormControl('released')?.hasError('required')) {
+              <p class="field__error">El campo es obligatorio.</p>
+            }
+
+            @if (getFormControl('released')?.hasError('invalidDate')) {
+              <p class="field__error">Ingresá una fecha válida.</p>
+            }
+
+            @if (getFormControl('released')?.hasError('futureDate')) {
+              <p class="field__error">La fecha no puede ser futura.</p>
+            }
+          }
         </div>
 
         <div class="field">
           <label class="field__label">Clasificación</label>
 
           <p-selectbutton [options]="ageRatingOptions" formControlName="ageRating" />
+
+          @if (
+            getFormControl('ageRating')?.invalid &&
+            (getFormControl('ageRating')?.touched || getFormControl('ageRating')?.dirty)
+          ) {
+            @if (getFormControl('synopsis')?.hasError('required')) {
+              <p class="field__error">El campo es obligatorio.</p>
+            }
+          }
         </div>
       </div>
+
+      <div class="field">
+        <label class="field__label">Tipo de estreno</label>
+
+        <p-selectbutton [options]="releaseTypeOptions" formControlName="presaleEnabled" />
+      </div>
+
+      @if (form.controls.presaleEnabled.value) {
+        <div class="field">
+          <label class="field__label">Precio de preventa</label>
+
+          <input
+            type="number"
+            step="0.01"
+            pInputText
+            placeholder="Precio de preventa"
+            formControlName="presalePrice"
+          />
+
+          @if (form.hasError('presalePriceRequired') && (form.touched || form.dirty)) {
+            <p class="field__error">Ingresá un precio mayor a 0 para la preventa.</p>
+          }
+        </div>
+      }
 
       <div class="field">
         <label class="field__label">Géneros</label>
@@ -111,7 +163,13 @@
   </div>
 
   <div class="footer">
+    @if (error()) {
+      <p class="field__error">{{ error() }}</p>
+    }
+
     <button pButton [text]="true">Cancelar</button>
-    <button pButton (click)="onCreate()">Guardar</button>
+    <button pButton (click)="onCreate()" [disabled]="submitting()">
+      {{ submitting() ? 'Guardando...' : 'Guardar' }}
+    </button>
   </div>
 </form>

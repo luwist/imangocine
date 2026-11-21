@@ -16,7 +16,7 @@ export const SelectPreset = {
     borderRadius: '12px',
   },
   list: {
-    gap: '0',
+    gap: '8px',
     padding: '8px',
   },
   option: {
@@ -29,6 +29,7 @@ export const SelectPreset = {
       font-size: 14px;
     }
 
+    .p-select-empty-message,
     .p-select-option {
       font-size: 14px;
     }
@@ -49,6 +50,24 @@ export const SelectPreset = {
     .p-select-overlay {
       margin-top: 8px;
       margin-bottom: 8px;
+    }
+
+    .p-select-header {
+      padding: 8px;
+    }
+
+    .p-inputicon {
+      margin-top: calc(-1 * (20px / 2)) !important;
+
+      span {
+        display: block;
+        width: 20px !important;
+        height: 20px !important;
+      }
+    }
+
+    .p-iconfield .p-inputicon:last-child {
+      inset-inline-end: 16px !important;
     }
   `,
 };

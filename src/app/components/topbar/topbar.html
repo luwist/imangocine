@@ -6,8 +6,6 @@
   </div>
 
   @if (currentUser()) {
-    <div class="avatar">
-      <img [src]="currentUser().user_metadata['avatar']" class="avatar__image" />
-    </div>
+    <app-user-menu [user]="currentUser()" />
   }
 </header>

@@ -6,6 +6,27 @@ export class Room {
   private _tableName = 'seat_holds';
   private _db = inject(Supabase);
 
+  async getList() {
+    const { data, error } = await this._db.client
+      .from('rooms')
+      .select(`*`)
+      .order('name', { ascending: true });
+
+    return data ?? [];
+  }
+
+  async updateRoomTableById(changes: any, id: string) {
+    const { data, error } = await this._db.client
+      .from('rooms')
+      .update(changes)
+      .eq('id', id)
+      .select();
+
+    if (error) throw new Error(`Failed to update room: ${error.message}`);
+
+    return data;
+  }
+
   async getListByShowtimeId(showtimeId: string): Promise<any[]> {
     const { data, error } = await this._db.client
       .from(this._tableName)

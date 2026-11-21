@@ -10,11 +10,11 @@
       }
     </div>
   } @else {
-    @for (group of combos(); track group.category.id) {
-      <h2 class="food-step__title">{{ group.category.name }}</h2>
+    @for (group of menu(); track group.combo_id) {
+      <h2 class="food-step__title">{{ group.name }}</h2>
 
       <div class="food-step__grid">
-        @for (combo of group.combos; track combo.id) {
+        @for (combo of group.items; track combo.id) {
           <app-food-card
             [combo]="combo"
             [quantity]="quantityOf(combo.id)"

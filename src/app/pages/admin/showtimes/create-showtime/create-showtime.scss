@@ -1,0 +1,33 @@
+.movie {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .movie__poster {
+    width: 28px;
+    height: 36px;
+    border-radius: 4px;
+    object-fit: cover;
+  }
+
+  .movie__label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.fields {
+  gap: 0;
+
+  > .field:not(:last-child) {
+    margin-bottom: 16px;
+  }
+
+  > .fields__row {
+    margin-bottom: 0;
+  }
+
+  > .field:last-child {
+    margin-top: 8px;
+  }
+}

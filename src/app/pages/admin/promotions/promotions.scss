@@ -1,0 +1,50 @@
+.promotions__error {
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.promotions__name {
+  font-weight: 600;
+}
+
+.promotions__code {
+  color: #888888;
+  font-size: 12px;
+}
+
+.promotions__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.promo-highlight {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 24px;
+  margin-bottom: 32px;
+  border: 1px solid #252527;
+  border-radius: 16px;
+  background-color: #1D1D1D;
+
+  &__title {
+    margin: 0 0 8px;
+    font-size: 18px;
+  }
+
+  &__description {
+    margin: 0;
+    color: #888888;
+    font-size: 14px;
+  }
+
+  &__form {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    width: 320px;
+  }
+}

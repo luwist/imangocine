@@ -50,9 +50,9 @@
 
         @if (summary.showtime) {
           <div class="summary__wrapper">
-            <p class="summary__value">{{ summary.showtime.room.name }}</p>
+            <p class="summary__value">{{ summary.showtime.rooms.name }}</p>
             <p class="summary__hint">
-              {{ summary.showtime.starts_at | date: 'longDate' }} •
+              {{ summary.showtime.starts_at | date: 'longDate' }} ·
               {{ summary.showtime.starts_at | date: 'shortTime' }}
             </p>
           </div>
@@ -159,6 +159,18 @@
         </div>
       }
     </div>
+
+    @if (discountAmount() > 0) {
+      <div class="summary__total">
+        <span class="summary__total-label">
+          Descuento
+          @if (couponName()) {
+            ({{ couponName() }})
+          }
+        </span>
+        <span class="summary__total-value">- {{ discountAmount() | currency: 'ARS' }}</span>
+      </div>
+    }
 
     <div class="summary__total">
       <span class="summary__total-label">Total</span>

@@ -1,0 +1,139 @@
+<div class="container__header">
+  <h1 class="container__title">Fidelización</h1>
+
+  <button type="button" pButton (click)="openCreate()">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5 10H15" stroke="white" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M10 15V5" stroke="white" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    Nueva recompensa
+  </button>
+</div>
+
+@if (error()) {
+  <p class="field__error loyalty__error">{{ error() }}</p>
+}
+
+<section class="loyalty__intro">
+  <h2 class="loyalty__intro-title">Configuración de recompensas</h2>
+  <p class="loyalty__intro-text">
+    Definí cuántos puntos cuesta cada recompensa. Los usuarios ganan 1 punto por cada $1 gastado y pueden canjearlos por entradas gratis o productos del candy.
+  </p>
+</section>
+
+<p-table [value]="loading() ? skeletonRows : rewards()" [paginator]="!loading()" [rows]="6">
+  <ng-template #header>
+    <tr>
+      <th>Recompensa</th>
+      <th>Tipo</th>
+      <th>Producto</th>
+      <th>Puntos</th>
+      <th>Estado</th>
+      <th></th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-reward>
+    <tr>
+      @if (loading()) {
+        <td><p-skeleton width="160px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="120px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="140px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="60px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="40px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="40px" height="16px" borderRadius="50px" /></td>
+      } @else {
+        <td>{{ reward.name }}</td>
+        <td>{{ typeLabel(reward) }}</td>
+        <td>{{ reward.products?.name ?? '-' }}</td>
+        <td>{{ reward.points_cost }} pts</td>
+        <td>
+          <p-toggleswitch [ngModel]="reward.is_active" (onChange)="toggleActive($event, reward)" />
+        </td>
+        <td>
+          <button type="button" class="text-action" (click)="openEdit(reward)">Editar</button>
+        </td>
+      }
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-drawer [(visible)]="visible" [closable]="false" position="right">
+  <ng-template #header>
+    <div class="drawer__header">
+      <span class="drawer__title">{{ getFormControl('id')?.value ? 'Editar recompensa' : 'Nueva recompensa' }}</span>
+
+      <p-button styleClass="p-button-icon-only" variant="text" [rounded]="true" (onClick)="close()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16.776 8.288 8.29 16.773c-.29.29-.77.29-1.06 0a.756.756 0 0 1 0-1.06l8.485-8.486c.29-.29.77-.29 1.06 0s.29.77 0 1.06" fill="#fff" />
+          <path d="M16.776 16.773a.756.756 0 0 1-1.061 0L7.23 8.288a.755.755 0 0 1 0-1.061c.29-.29.77-.29 1.06 0l8.486 8.485c.29.29.29.771 0 1.06" fill="#fff" />
+        </svg>
+      </p-button>
+    </div>
+  </ng-template>
+
+  <form class="fields" [formGroup]="form">
+    <div class="field">
+      <label class="field__label">Nombre</label>
+      <input pInputText placeholder="Ej: Entrada gratis" formControlName="name" />
+      @if (getFormControl('name')?.invalid && (getFormControl('name')?.touched || getFormControl('name')?.dirty)) {
+        <p class="field__error">El nombre es obligatorio.</p>
+      }
+    </div>
+
+    <div class="fields__row">
+      <div class="field">
+        <label class="field__label">Tipo de recompensa</label>
+        <p-select
+          [options]="typeOptions"
+          optionLabel="label"
+          optionValue="value"
+          formControlName="reward_type"
+        />
+      </div>
+
+      <div class="field">
+        <label class="field__label">Costo en puntos</label>
+        <p-inputnumber formControlName="points_cost" [min]="1" placeholder="500" />
+        @if (getFormControl('points_cost')?.invalid && (getFormControl('points_cost')?.touched || getFormControl('points_cost')?.dirty)) {
+          <p class="field__error">Ingresá un costo mayor a 0.</p>
+        }
+      </div>
+    </div>
+
+    @if (isProductReward) {
+      <div class="field">
+        <label class="field__label">Producto de candy</label>
+        <p-select
+          [options]="products()"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Seleccionar producto"
+          formControlName="product_id"
+          [showClear]="true"
+        />
+        @if (form.hasError('productRequired') && (form.touched || form.dirty)) {
+          <p class="field__error">Seleccioná un producto para esta recompensa.</p>
+        }
+      </div>
+    }
+
+    <label class="loyalty__checkbox">
+      <input type="checkbox" formControlName="is_active" />
+      Recompensa activa
+    </label>
+
+    @if (error()) {
+      <p class="field__error">{{ error() }}</p>
+    }
+  </form>
+
+  <ng-template #footer>
+    <div class="drawer__footer">
+      <button type="button" pButton [text]="true" class="drawer__button" (click)="close()">Cancelar</button>
+      <button type="button" pButton class="drawer__button" (click)="onSubmit()" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </ng-template>
+</p-drawer>

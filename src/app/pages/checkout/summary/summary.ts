@@ -15,6 +15,9 @@ export class Summary {
   private readonly _navigation = inject(CheckoutNavigation);
 
   readonly state = this._summary.state;
+  readonly subtotal = this._summary.subtotal;
+  readonly discountAmount = this._summary.discountAmount;
+  readonly couponName = this._summary.couponName;
   readonly total = this._summary.total;
   readonly continueLabel = this._navigation.continueLabel;
   readonly submitting = this._navigation.submitting;

@@ -11,6 +11,21 @@ export const routes: Routes = [
         loadComponent: () => import('./home/home').then((m) => m.Home),
       },
       {
+        path: 'profile',
+        title: 'Mi perfil',
+        loadComponent: () => import('./profile/profile').then((m) => m.Profile),
+      },
+      {
+        path: 'my-tickets',
+        title: 'Mis entradas',
+        loadComponent: () => import('./my-tickets/my-tickets').then((m) => m.MyTickets),
+      },
+      {
+        path: 'my-movies',
+        title: 'Mis películas',
+        loadComponent: () => import('./my-movies/my-movies').then((m) => m.MyMovies),
+      },
+      {
         path: 'movie/:slug',
         title: 'Movie Detail',
         loadComponent: () => import('./movie-detail/movie-detail').then((m) => m.MovieDetail),

@@ -6,7 +6,10 @@
       <div class="ticket-card__qr-image ticket-card__qr-image--loading"></div>
     }
 
-    <button pButton class="ticket-card__download" (click)="download()">Descargar</button>
+    <div class="ticket-card__actions">
+      <button pButton class="ticket-card__download" (click)="download()">Descargar QR</button>
+      <button pButton class="ticket-card__download" (click)="downloadPdf()">Descargar PDF</button>
+    </div>
   </div>
 
   <div class="ticket-card__content">

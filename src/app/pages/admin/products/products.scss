@@ -1,0 +1,17 @@
+.product__info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .product__poster {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    background-color: hsla(0, 0%, 0%, 0.2);
+    border-radius: 6px;
+  }
+
+  .product__title {
+    font-size: 14px;
+  }
+}

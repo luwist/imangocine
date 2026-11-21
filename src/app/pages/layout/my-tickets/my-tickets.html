@@ -1,0 +1,81 @@
+<section class="my-tickets">
+  <div class="container__header">
+    <h1 class="container__title">Mis entradas</h1>
+  </div>
+
+  @if (loading()) {
+    <p class="my-tickets__status">Cargando entradas...</p>
+  } @else if (error()) {
+    <div class="my-tickets__empty">
+      <p class="my-tickets__empty-title">No se pudieron cargar tus entradas</p>
+      <p class="my-tickets__empty-description">Intentá nuevamente más tarde.</p>
+      <a class="primary-action" routerLink="/">Volver al inicio</a>
+    </div>
+  } @else if (orders().length) {
+    <div class="my-tickets__list">
+      @for (order of orders(); track order.id) {
+        <article class="my-tickets__card">
+          <div class="my-tickets__qr">
+            @if (qrs()[order.id]; as qr) {
+              <img class="my-tickets__qr-image" [src]="qr" alt="Código QR de la orden" />
+            } @else {
+              <div class="my-tickets__qr-image my-tickets__qr-image--loading"></div>
+            }
+          </div>
+
+          <div class="my-tickets__body">
+            <header class="my-tickets__header">
+              <img
+                class="my-tickets__poster"
+                [src]="order.showtimes?.movies?.poster"
+                [alt]="order.showtimes?.movies?.title"
+              />
+
+              <div class="my-tickets__movie">
+                <h2 class="my-tickets__title">{{ order.showtimes?.movies?.title }}</h2>
+                <div class="my-tickets__meta">
+                  <span>{{ order.showtimes?.starts_at | date: "d 'de' MMMM 'de' yyyy" }}</span>
+                  <span>{{ order.showtimes?.starts_at | date: 'HH:mm' }}</span>
+                  <span>{{ order.showtimes?.rooms?.name }}</span>
+                </div>
+              </div>
+
+              <span
+                class="my-tickets__badge"
+                [class.my-tickets__badge--cancelled]="order.status === 'cancelled'"
+              >
+                {{ statusLabel(order.status) }}
+              </span>
+            </header>
+
+            <dl class="my-tickets__details">
+              <div class="my-tickets__detail">
+                <dt>Asientos</dt>
+                <dd>{{ seatCodes(order) }}</dd>
+              </div>
+              <div class="my-tickets__detail">
+                <dt>Orden</dt>
+                <dd>{{ order.code ?? '-' }}</dd>
+              </div>
+              <div class="my-tickets__detail">
+                <dt>Total</dt>
+                <dd>{{ order.total | currency: 'ARS' }}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <a class="my-tickets__action" [routerLink]="['/orders', order.id, 'confirmation']">
+            Ver entrada
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="my-tickets__empty">
+      <p class="my-tickets__empty-title">Todavía no tenés entradas</p>
+      <p class="my-tickets__empty-description">Cuando compres butacas van a aparecer acá.</p>
+      <a class="primary-action" routerLink="/">Ver cartelera</a>
+    </div>
+  }
+</section>

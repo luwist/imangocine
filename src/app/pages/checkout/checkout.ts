@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { Topbar } from './topbar/topbar';
 import { Summary } from './summary/summary';
-import { CheckoutSummary, Movie } from '@app/services';
+import { CheckoutSummary, MovieService } from '@app/services';
 
 @Component({
   imports: [RouterOutlet, Topbar, Summary],
@@ -11,7 +11,7 @@ import { CheckoutSummary, Movie } from '@app/services';
   templateUrl: './checkout.html',
 })
 export class Checkout {
-  private _movieService = inject(Movie);
+  private _movieService = inject(MovieService);
   private _checkoutSummaryService = inject(CheckoutSummary);
   private _route = inject(ActivatedRoute);
 

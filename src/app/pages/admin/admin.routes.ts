@@ -16,6 +16,11 @@ export const routes: Routes = [
         loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'promotions',
+        title: 'Promociones',
+        loadComponent: () => import('./promotions/promotions').then((m) => m.Promotions),
+      },
+      {
         path: 'movies',
         title: 'Películas',
         loadComponent: () => import('./movies/movies').then((m) => m.Movies),
@@ -45,6 +50,11 @@ export const routes: Routes = [
         path: 'combos',
         title: 'Combos',
         loadComponent: () => import('./combos/combos').then((m) => m.Combos),
+      },
+      {
+        path: 'loyalty',
+        title: 'Fidelización',
+        loadComponent: () => import('./loyalty/loyalty').then((m) => m.Loyalty),
       },
     ],
   },

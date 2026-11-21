@@ -1,50 +1,30 @@
-import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { CommonModule, DatePipe, NgClass } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { ShowtimeRepository } from '@app/repositories';
 import { CheckoutSummary, Showtime } from '@app/services';
 
-const LANGUAGE_LABELS: Record<any['language'], string> = {
-  original: 'Original',
-  dubbed: 'Doblada',
-  subtitled: 'Subtitulada',
-};
-
 @Component({
-  imports: [CommonModule],
+  imports: [CommonModule, NgClass, DatePipe],
   selector: 'app-showtime-step',
   styleUrl: './showtime-step.scss',
   templateUrl: './showtime-step.html',
 })
-export class ShowtimeStep {
-  private _route = inject(ActivatedRoute);
-  private _router = inject(Router);
-  private _showtimeService = inject(Showtime);
-  private _checkoutSummaryService = inject(CheckoutSummary);
+export class ShowtimeStep implements OnInit {
+  private readonly _route = inject(ActivatedRoute);
+  private readonly _showtimeService = inject(Showtime);
+  private readonly _showtimeRepository = inject(ShowtimeRepository);
+  private readonly _checkoutSummaryService = inject(CheckoutSummary);
 
   protected readonly showtimes = signal<any[]>([]);
 
-  selectedTime = signal<string>('');
-  selectedDay = signal<string>('');
+  readonly selectedTime = signal(-1);
+  readonly selectedDay = signal(-1);
 
-  protected readonly dateOptions = computed<any[]>(() => {
-    const a = this.buildDateOptions();
+  protected readonly availableDays = computed(() => {
+    console.log(this._showtimeService.getAvailableDays(this.showtimes()));
 
-    return a;
-  });
-
-  protected readonly groupsForSelectedDate = computed<any[]>(() => {
-    const date = this.selectedDay();
-    if (!date) return [];
-
-    const showtimesForDate = this.showtimes().filter((s) => s.starts_at.startsWith(date));
-
-    const map = new Map<string, any[]>();
-    for (const showtime of showtimesForDate) {
-      const label = this.buildGroupLabel(showtime);
-      map.set(label, [...(map.get(label) ?? []), showtime]);
-    }
-
-    return Array.from(map, ([label, showtimes]) => ({ label, showtimes }));
+    return this._showtimeService.getAvailableDays(this.showtimes());
   });
 
   async ngOnInit(): Promise<void> {
@@ -52,65 +32,23 @@ export class ShowtimeStep {
 
     if (!movieId) return;
 
-    const showtimes = await this._showtimeService.getUpcomingByMovieId(movieId);
+    this.showtimes.set(await this._showtimeRepository.getByMovieId(movieId));
+    // this.showtimes.set(await this._showtimeService.getUpcomingByMovieId(movieId));
 
-    this.showtimes.set(showtimes);
+    console.log(this.showtimes());
 
-    const options = this.buildDateOptions();
-
-    if (options.length) this.selectedDay.set(options[0].value);
+    // this.selectedDay.set(this.dateOptions()[0]?.value ?? '');
   }
 
-  onSelectedTime(showtime: any) {
-    this.selectedTime.set(showtime.id);
+  onSelectedTime(showtime: any, index: number) {
+    this.selectedTime.set(index);
+
+    console.log(showtime);
 
     this._checkoutSummaryService.setShowtime(showtime);
   }
 
-  onSelectedDate(date: any) {
-    this.selectedDay.set(date);
-  }
-
-  private buildGroupLabel(showtime: any): string {
-    const languageLabel = LANGUAGE_LABELS[showtime.language];
-    return showtime.format === '2D' ? languageLabel : `${languageLabel} ${showtime.format}`;
-  }
-
-  private buildDateOptions(): any[] {
-    const weekdayFormatter = new Intl.DateTimeFormat('es-AR', {
-      weekday: 'long',
-      timeZone: 'America/Argentina/Buenos_Aires',
-    });
-    const dayFormatter = new Intl.DateTimeFormat('es-AR', {
-      day: '2-digit',
-      timeZone: 'America/Argentina/Buenos_Aires',
-    });
-    const monthFormatter = new Intl.DateTimeFormat('es-AR', {
-      month: 'short',
-      timeZone: 'America/Argentina/Buenos_Aires',
-    });
-
-    const availableDates = Array.from(
-      new Set(this.showtimes().map((s) => s.starts_at.slice(0, 10))),
-    ).sort();
-
-    return availableDates.map((value, index) => {
-      const date = new Date(`${value}T12:00:00`);
-      let label: string;
-      if (index === 0) label = 'Hoy';
-      else if (index === 1) label = 'Mañana';
-      else label = this.capitalize(weekdayFormatter.format(date));
-
-      return {
-        value,
-        label,
-        dayNumber: dayFormatter.format(date),
-        monthLabel: monthFormatter.format(date).toUpperCase().replace('.', ''),
-      };
-    });
-  }
-
-  private capitalize(text: string): string {
-    return text.charAt(0).toUpperCase() + text.slice(1);
+  onSelectedDate(indexDate: any) {
+    this.selectedDay.set(indexDate);
   }
 }

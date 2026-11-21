@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Auth } from '@app/components';
-import { Movie } from '@app/services';
+import { MovieService } from '@app/services';
 import { BreadcrumbModule } from '@openng/optimus-ui/breadcrumb';
 import { ButtonModule } from '@openng/optimus-ui/button';
 
@@ -15,7 +15,7 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 export class Topbar {
   private _router = inject(Router);
   private _location = inject(Location);
-  private _movieService = inject(Movie);
+  private _movieService = inject(MovieService);
   private _route = inject(ActivatedRoute);
 
   movie = signal<any | null>(null);

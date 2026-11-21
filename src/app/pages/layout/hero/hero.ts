@@ -13,7 +13,7 @@ export interface HeroMovie {
   rating?: number | null;
 }
 
-const AUTOPLAY_MS = 6000;
+const AUTOPLAY_MS = 3000;
 const AGE_LABELS: Record<number, string> = { 0: 'ATP', 13: '+13', 18: '+18' };
 
 @Component({
@@ -28,17 +28,15 @@ export class Hero {
   current = signal(0);
   paused = signal(false);
 
-  private _reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   constructor() {
     effect((onCleanup) => {
-      this.current();
+      const total = this.movies().length;
 
-      if (this.paused() || this.movies().length < 2 || this._reducedMotion) return;
+      if (this.paused() || total < 2) return;
 
-      const id = setTimeout(() => this.next(), AUTOPLAY_MS);
+      const id = setInterval(() => this.next(), AUTOPLAY_MS);
 
-      onCleanup(() => clearTimeout(id));
+      onCleanup(() => clearInterval(id));
     });
   }
 

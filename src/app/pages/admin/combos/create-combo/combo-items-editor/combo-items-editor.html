@@ -1,0 +1,151 @@
+<section class="combo-items">
+  <h3 class="combo-items__title">Productos ({{ items().length }})</h3>
+
+  <ul class="combo-items__list">
+    @for (item of items(); track item.product.id) {
+      <li class="combo-items__item">
+        <div class="combo-items__card">
+          <div class="product-option">
+            <img [src]="item.product.image" alt="" class="product-option__image" />
+            <span class="product-option__label">{{ item.product.name }}</span>
+          </div>
+
+          <p-inputnumber
+            class="combo-items__quantity"
+            [ngModel]="item.quantity"
+            (ngModelChange)="changeQuantity(item.product.id, $event)"
+            [showButtons]="true"
+            buttonLayout="horizontal"
+            [min]="1"
+            [max]="5"
+          >
+            <ng-template #decrementbuttonicon
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M15 10.625H5A.63.63 0 0 1 4.375 10 .63.63 0 0 1 5 9.375h10a.63.63 0 0 1 .625.625.63.63 0 0 1-.625.625"
+                  fill="#fff"
+                />
+              </svg>
+            </ng-template>
+            <ng-template #incrementbuttonicon
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M5 10h10m-5 5V5"
+                  stroke="#fff"
+                  stroke-width="1.25"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </ng-template>
+          </p-inputnumber>
+        </div>
+
+        <button
+          class="combo-items__remove"
+          type="button"
+          aria-label="Quitar producto"
+          (click)="removeItem(item.product.id)"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M17.5 4.984a85 85 0 0 0-8.35-.417q-2.475 0-4.95.25l-1.7.167m4.583-.842.184-1.092c.133-.792.233-1.383 1.641-1.383h2.184c1.408 0 1.516.625 1.641 1.391l.184 1.084m2.791 3.475-.541 8.392c-.092 1.308-.167 2.325-2.492 2.325h-5.35c-2.325 0-2.4-1.017-2.492-2.325l-.541-8.392m4.316 6.133h2.775m-3.466-3.333h4.166"
+              stroke="#fff"
+              stroke-width="1.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (isPickerOpen()) {
+    <p-select
+      [options]="availableProducts()"
+      optionLabel="name"
+      placeholder="Elegí un producto"
+      [filter]="true"
+      (onChange)="addProduct($event.value)"
+    >
+      <ng-template let-product #selectedItem>
+        <div class="product-option">
+          <img [src]="product.image" alt="" class="product-option__image" />
+          <span class="product-option__label">{{ product.name }}</span>
+        </div>
+      </ng-template>
+
+      <ng-template let-product #item>
+        <div class="product-option">
+          <img [src]="product.image" alt="" class="product-option__image" />
+          <span class="product-option__label">{{ product.name }}</span>
+        </div>
+      </ng-template>
+
+      <ng-template #dropdownicon>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M16.6004 7.4585L11.1671 12.8918C10.5254 13.5335 9.47541 13.5335 8.83374 12.8918L3.40039 7.4585"
+            stroke="white"
+            stroke-width="1.25"
+            stroke-miterlimit="10"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </ng-template>
+
+      <ng-template #filtericon>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M9.583 17.5a7.917 7.917 0 1 0 0-15.833 7.917 7.917 0 0 0 0 15.833m8.75.833-1.666-1.666"
+            stroke="#fff"
+            stroke-width="1.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </ng-template>
+    </p-select>
+  }
+
+  <button
+    class="combo-items__add"
+    type="button"
+    [disabled]="availableProducts().length === 0"
+    (click)="togglePicker()"
+  >
+    Agregar productos
+  </button>
+</section>

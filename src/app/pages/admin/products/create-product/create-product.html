@@ -45,55 +45,122 @@
     </div>
   </ng-template>
 
-  <div class="fields">
+  <form class="fields" [formGroup]="form">
+    <div class="field">
+      <label class="field__label">Imagen</label>
+
+      <app-image-uploader (fileSelected)="onImageSelected($event)" />
+
+      @if (
+        getFormControl('image')?.invalid &&
+        (getFormControl('image')?.touched || getFormControl('image')?.dirty)
+      ) {
+        @if (getFormControl('image')?.hasError('required')) {
+          <p class="field__error">La imagen es obligatoria.</p>
+        }
+      }
+    </div>
+
     <div class="field">
       <label class="field__label">Nombre</label>
 
-      <input pInputText placeholder="Nombre" />
-    </div>
+      <input pInputText placeholder="Nombre" formControlName="name" />
 
-    <div class="field">
-      <label class="field__label">Precio</label>
-
-      <input pInputText placeholder="Precio" />
-    </div>
-
-    <div class="field">
-      <label class="field__label">Categoria</label>
-
-      <p-select [options]="productCategories()" placeholder="Categoria">
-        <ng-template #dropdownicon>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M16.6004 7.4585L11.1671 12.8918C10.5254 13.5335 9.47541 13.5335 8.83374 12.8918L3.40039 7.4585"
-              stroke="white"
-              stroke-width="1.25"
-              stroke-miterlimit="10"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </ng-template>
-      </p-select>
+      @if (
+        getFormControl('name')?.invalid &&
+        (getFormControl('name')?.touched || getFormControl('name')?.dirty)
+      ) {
+        @if (getFormControl('name')?.hasError('required')) {
+          <p class="field__error">El nombre es obligatorio.</p>
+        }
+      }
     </div>
 
     <div class="field">
       <label class="field__label">Descripción</label>
 
-      <textarea pTextarea [autoResize]="true" placeholder="Descripción"></textarea>
+      <textarea
+        pTextarea
+        [autoResize]="true"
+        placeholder="Descripción"
+        formControlName="description"
+      ></textarea>
+
+      @if (
+        getFormControl('description')?.invalid &&
+        (getFormControl('description')?.touched || getFormControl('description')?.dirty)
+      ) {
+        @if (getFormControl('description')?.hasError('required')) {
+          <p class="field__error">La descripción es obligatoria.</p>
+        }
+      }
     </div>
-  </div>
+
+    <div class="fields__row">
+      <div class="field">
+        <label class="field__label">Categoria</label>
+
+        <p-select
+          [options]="categories()"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Categoria"
+          formControlName="category"
+        >
+          <ng-template #dropdownicon>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16.6004 7.4585L11.1671 12.8918C10.5254 13.5335 9.47541 13.5335 8.83374 12.8918L3.40039 7.4585"
+                stroke="white"
+                stroke-width="1.25"
+                stroke-miterlimit="10"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </ng-template>
+        </p-select>
+      </div>
+
+      <div class="field">
+        <label class="field__label">Precio</label>
+
+        <p-inputnumber
+          placeholder="Precio"
+          formControlName="price"
+          [minFractionDigits]="2"
+          [min]="0"
+          [max]="100000"
+        />
+
+        @if (
+          getFormControl('price')?.invalid &&
+          (getFormControl('price')?.touched || getFormControl('price')?.dirty)
+        ) {
+          @if (getFormControl('price')?.hasError('required')) {
+            <p class="field__error">El precio es obligatorio.</p>
+          }
+          @if (getFormControl('price')?.hasError('min')) {
+            <p class="field__error">El precio debe ser mayor a 0.</p>
+          }
+          @if (getFormControl('price')?.hasError('max')) {
+            <p class="field__error">El precio no puede superar los $100.000.</p>
+          }
+        }
+      </div>
+    </div>
+  </form>
 
   <ng-template #footer>
     <div class="drawer__footer">
       <button pButton [text]="true" class="drawer__button">Cancelar</button>
-      <button pButton class="drawer__button">
+      <button pButton class="drawer__button" (click)="onCreate()">
         @if (isLoading()) {
           <div class="spinner">
             <svg

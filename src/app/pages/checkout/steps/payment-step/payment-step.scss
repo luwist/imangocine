@@ -3,3 +3,25 @@
   font-size: 20px;
   font-weight: 700;
 }
+
+.registration-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid #2f4a6b;
+  border-radius: 12px;
+  background-color: #16283d;
+  color: #b9d7ff;
+
+  &__icon {
+    flex-shrink: 0;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}

@@ -10,8 +10,12 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
-  margin-top: 24px;
+  margin: 24px 0;
 }
+
+// app-food-card {
+//   margin-bottom: 24px;
+// }
 
 // .food-step {
 //   width: 100%;

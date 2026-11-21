@@ -1,10 +1,51 @@
 import { inject, Service } from '@angular/core';
+import { Observable } from 'rxjs';
 import { Supabase } from '../supabase';
+
+const TIME_ZONE = 'America/Argentina/Buenos_Aires';
+const MS_PER_DAY = 86_400_000;
 
 @Service()
 export class Showtime {
   private _tableName = 'showtimes';
   private _db = inject(Supabase);
+
+  getAvailableDays(showtimes: any[]) {
+    const today = new Date();
+    const tomorrow = new Date(Date.now() + MS_PER_DAY);
+
+    const availableDays = Array.from(
+      new Set(
+        showtimes.map((s) =>
+          new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE }).format(new Date(s.starts_at)),
+        ),
+      ),
+    ).sort();
+
+    return availableDays.map((value) => {
+      const date = new Date(value);
+
+      let label: string;
+
+      if (value === today.toISOString()) label = 'Hoy';
+      else if (value === tomorrow.toISOString()) label = 'Mañana';
+      else
+        label = new Intl.DateTimeFormat('es-AR', { weekday: 'long', timeZone: TIME_ZONE }).format(
+          date,
+        );
+
+      return {
+        date: date,
+        label: label,
+        showtimes: showtimes.filter(
+          (s) =>
+            new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE }).format(
+              new Date(s.starts_at),
+            ) === value,
+        ),
+      };
+    });
+  }
 
   async getList(): Promise<any[]> {
     const { data, error } = await this._db.client
@@ -16,7 +57,7 @@ export class Showtime {
         room:rooms(*)
       `,
       )
-      .order('starts_at', { ascending: true });
+      .order('starts_at', { ascending: false });
 
     if (error) throw error;
 
@@ -46,7 +87,7 @@ export class Showtime {
       .select(
         `
         *,
-        room:rooms (id, name)
+        rooms(*)
       `,
       )
       .eq('movie_id', movieId)
@@ -55,5 +96,38 @@ export class Showtime {
     if (error) throw error;
 
     return data ?? [];
+  }
+
+  watchChanges(): Observable<void> {
+    return new Observable<void>((subscriber) => {
+      const channel = this._db.client
+        .channel(`showtimes:${Math.random().toString(36).slice(2)}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: this._tableName,
+          },
+          () => subscriber.next(),
+        )
+        .subscribe((status) => {
+          if (status === 'CHANNEL_ERROR') {
+            subscriber.error(new Error('Could not subscribe to showtimes channel'));
+          }
+        });
+
+      return () => {
+        void this._db.client.removeChannel(channel);
+      };
+    });
+  }
+
+  async createShowtime(values: any) {
+    const { data, error } = await this._db.client.rpc('create_showtimes', values);
+
+    if (error) throw error;
+
+    return data;
   }
 }

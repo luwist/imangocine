@@ -4,8 +4,9 @@ import { ToastModule } from '@openng/optimus-ui/toast';
 import { SeatMap } from './seat-map/seat-map';
 import { SeatLegend } from './seat-legend/seat-legend';
 import { ActivatedRoute } from '@angular/router';
-import { CheckoutSummary, Room, SessionId, Supabase } from '@app/services';
+import { CheckoutSummary, Room, SeatMapService, SessionId, Supabase } from '@app/services';
 import { buildSeatRows } from './seat-layout';
+import { SeatHoldRepository } from '@app/repositories';
 
 @Component({
   imports: [ToastModule, SeatMap, SeatLegend],
@@ -16,6 +17,10 @@ import { buildSeatRows } from './seat-layout';
 })
 export class SeatStep {
   readonly maxSeats = 5;
+
+  private readonly _seatHoldRepository = inject(SeatHoldRepository);
+
+  private readonly _seatMapService = inject(SeatMapService);
 
   private readonly _messageService = inject(MessageService);
   private readonly _route = inject(ActivatedRoute);
@@ -45,6 +50,7 @@ export class SeatStep {
     console.log('EL TOKEN DEL USUARIO ANONIMO O AUTENTICADO');
     console.log(this._sessionId);
 
+    // const occupiedSeats = await this._seatHoldRepository.getActive(this._showtimeId);
     const occupiedSeats = await this._seatHolds.getListByShowtimeId(this._showtimeId);
     const pricing = await this._seatHolds.getSeatTypePricing();
 

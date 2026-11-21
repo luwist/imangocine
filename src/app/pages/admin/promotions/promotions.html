@@ -1,0 +1,241 @@
+<div class="container__header">
+  <h1 class="container__title">Promociones</h1>
+
+  <button type="button" pButton (click)="openCreate()">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M5 10H15"
+        stroke="white"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M10 15V5"
+        stroke="white"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+
+    Nuevo cupón
+  </button>
+</div>
+
+@if (error()) {
+  <p class="field__error promotions__error">{{ error() }}</p>
+}
+
+<section class="promo-highlight">
+  <div class="promo-highlight__info">
+    <h2 class="promo-highlight__title">Cupón de primera compra</h2>
+    <p class="promo-highlight__description">
+      Se aplica automáticamente en la primera compra de cada usuario registrado.
+    </p>
+  </div>
+
+  <form
+    class="promo-highlight__form"
+    [formGroup]="firstPurchaseForm"
+    (ngSubmit)="saveFirstPurchase()"
+  >
+    <div class="field">
+      <label class="field__label">Descuento (%)</label>
+
+      <p-inputnumber formControlName="discountPercent" placeholder="20" [min]="1" [max]="100" />
+
+      @if (
+        firstPurchaseForm.controls.discountPercent.invalid &&
+        (firstPurchaseForm.controls.discountPercent.touched ||
+          firstPurchaseForm.controls.discountPercent.dirty)
+      ) {
+        <p class="field__error">Ingresá un porcentaje entre 1 y 100.</p>
+      }
+    </div>
+
+    <button type="submit" class="primary-action" [disabled]="savingFirstPurchase()">
+      {{ savingFirstPurchase() ? 'Guardando...' : 'Guardar' }}
+    </button>
+  </form>
+</section>
+
+<p-table [value]="loading() ? skeletonRows : coupons()" [paginator]="!loading()" [rows]="6">
+  <ng-template #header>
+    <tr>
+      <th>Cupón</th>
+      <th>Tipo</th>
+      <th>Descuento</th>
+      <th>Condición</th>
+      <th>Vigencia</th>
+      <th>Estado</th>
+      <th></th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-coupon>
+    <tr>
+      @if (loading()) {
+        <td><p-skeleton width="140px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="100px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="60px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="120px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="120px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="40px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="40px" height="16px" borderRadius="50px" /></td>
+      } @else {
+        <td>
+          <div class="promotions__name">{{ coupon.name }}</div>
+          <div class="promotions__code">{{ coupon.code }}</div>
+        </td>
+        <td>{{ kindLabel(coupon.kind) }}</td>
+        <td>{{ coupon.discount_percent }}%</td>
+        <td>{{ conditionOf(coupon) }}</td>
+        <td>{{ dateLabel(coupon.starts_at) }} - {{ dateLabel(coupon.ends_at) }}</td>
+        <td>
+          <p-toggleswitch [ngModel]="coupon.is_active" (onChange)="toggleActive($event, coupon)" />
+        </td>
+        <td>
+          <button type="button" class="text-action" (click)="openEdit(coupon)">Editar</button>
+        </td>
+      }
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-drawer [(visible)]="visible" [closable]="false" position="right">
+  <ng-template #header>
+    <div class="drawer__header">
+      <span class="drawer__title">{{
+        getFormControl('id')?.value ? 'Editar cupón' : 'Nuevo cupón'
+      }}</span>
+
+      <p-button styleClass="p-button-icon-only" variant="text" [rounded]="true" (onClick)="close()">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M16.776 8.288 8.29 16.773c-.29.29-.77.29-1.06 0a.756.756 0 0 1 0-1.06l8.485-8.486c.29-.29.77-.29 1.06 0s.29.77 0 1.06"
+            fill="#fff"
+          />
+          <path
+            d="M16.776 16.773a.756.756 0 0 1-1.061 0L7.23 8.288a.755.755 0 0 1 0-1.061c.29-.29.77-.29 1.06 0l8.486 8.485c.29.29.29.771 0 1.06"
+            fill="#fff"
+          />
+        </svg>
+      </p-button>
+    </div>
+  </ng-template>
+
+  <form class="fields" [formGroup]="form">
+    <div class="fields__row">
+      <div class="field">
+        <label class="field__label">Nombre</label>
+
+        <input pInputText placeholder="Nombre" formControlName="name" />
+
+        @if (
+          getFormControl('name')?.invalid &&
+          (getFormControl('name')?.touched || getFormControl('name')?.dirty)
+        ) {
+          <p class="field__error">El nombre es obligatorio.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label">Código</label>
+
+        <input pInputText placeholder="CODIGO" formControlName="code" />
+
+        @if (
+          getFormControl('code')?.invalid &&
+          (getFormControl('code')?.touched || getFormControl('code')?.dirty)
+        ) {
+          <p class="field__error">El código es obligatorio.</p>
+        }
+      </div>
+    </div>
+
+    <div class="fields__row">
+      <div class="field">
+        <label class="field__label">Tipo</label>
+
+        <p-select
+          [options]="kindOptions"
+          optionLabel="label"
+          optionValue="value"
+          formControlName="kind"
+        />
+      </div>
+
+      <div class="field">
+        <label class="field__label">Descuento (%)</label>
+
+        <p-inputnumber formControlName="discount_percent" [min]="1" [max]="100" />
+
+        @if (
+          getFormControl('discount_percent')?.invalid &&
+          (getFormControl('discount_percent')?.touched || getFormControl('discount_percent')?.dirty)
+        ) {
+          <p class="field__error">Ingresá un porcentaje entre 1 y 100.</p>
+        }
+      </div>
+    </div>
+
+    @if (form.controls.kind.value === 'age_based') {
+      <div class="field">
+        <label class="field__label">Edad mínima</label>
+
+        <p-inputnumber formControlName="older_than_age" [min]="1" [max]="120" />
+
+        @if (form.hasError('ageRequired') && (form.touched || form.dirty)) {
+          <p class="field__error">La edad es obligatoria para este tipo de cupón.</p>
+        }
+      </div>
+    }
+
+    <div class="fields__row">
+      <div class="field">
+        <label class="field__label">Desde</label>
+
+        <input type="date" pInputText formControlName="starts_at" />
+      </div>
+
+      <div class="field">
+        <label class="field__label">Hasta</label>
+
+        <input type="date" pInputText formControlName="ends_at" />
+      </div>
+    </div>
+
+    <label class="promotions__checkbox">
+      <input type="checkbox" formControlName="is_active" />
+      Cupón activo
+    </label>
+
+    @if (error()) {
+      <p class="field__error">{{ error() }}</p>
+    }
+  </form>
+
+  <ng-template #footer>
+    <div class="drawer__footer">
+      <button type="button" pButton [text]="true" class="drawer__button" (click)="close()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        pButton
+        class="drawer__button"
+        (click)="onSubmit()"
+        [disabled]="saving()"
+      >
+        {{ saving() ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </ng-template>
+</p-drawer>

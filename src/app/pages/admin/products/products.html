@@ -3,3 +3,45 @@
 
   <app-create-product />
 </div>
+
+<p-table [value]="loading() ? skeletonRows : products()" [paginator]="true" [rows]="6">
+  <ng-template #header>
+    <tr>
+      <th>Producto</th>
+      <th>Categoría</th>
+      <th>Precio</th>
+      <th>Estado</th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-product>
+    <tr>
+      @if (loading()) {
+        <td>
+          <div class="movies__info">
+            <p-skeleton width="44px" height="56px" borderRadius="6px" />
+            <p-skeleton width="140px" height="16px" />
+          </div>
+        </td>
+        <td><p-skeleton width="70px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="110px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="40px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="160px" height="16px" borderRadius="50px" /></td>
+      } @else {
+        <td>
+          <div class="product__info">
+            <img [src]="product.image" [alt]="product.name" class="product__poster" />
+            <span>{{ product.name }}</span>
+          </div>
+        </td>
+        <td>
+          {{ product.product_categories.name }}
+        </td>
+        <td>${{ product.price | number: '1.2-2' }}</td>
+        <td>
+          <p-toggleswitch [ngModel]="product.is_available" (onChange)="onChange($event, product)" />
+        </td>
+      }
+    </tr>
+  </ng-template>
+</p-table>

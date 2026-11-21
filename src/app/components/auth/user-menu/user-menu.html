@@ -1,0 +1,116 @@
+<button
+  type="button"
+  class="user-menu__trigger"
+  aria-label="Abrir menú de usuario"
+  aria-haspopup="true"
+  (click)="popover.toggle($event)"
+>
+  <img class="user-menu__avatar" [src]="user().avatar" alt="" />
+</button>
+
+<p-popover #popover (onShow)="loadPoints()">
+  <div class="user-menu__panel">
+    <div class="user-menu__profile">
+      <img class="user-menu__avatar user-menu__avatar--large" [src]="user().avatar" alt="" />
+      <div class="user-menu__identity">
+        <span class="user-menu__name"> {{ user().first_name }} {{ user().last_name }} </span>
+        <span class="user-menu__username">{{ user().email }}</span>
+        <span class="user-menu__points">{{ points() ?? 0 }} puntos</span>
+      </div>
+    </div>
+
+    <hr class="user-menu__divider" />
+
+    <button type="button" class="user-menu__logout" routerLink="/profile" (click)="popover.hide()">
+      <i class="pi pi-user" aria-hidden="true"></i>
+      Mi perfil
+    </button>
+    <button
+      type="button"
+      class="user-menu__logout"
+      routerLink="/my-tickets"
+      (click)="popover.hide()"
+    >
+      <i class="pi pi-ticket" aria-hidden="true"></i>
+      Mis entradas
+    </button>
+    <button
+      type="button"
+      class="user-menu__logout"
+      routerLink="/my-movies"
+      (click)="popover.hide()"
+    >
+      <i class="pi pi-star" aria-hidden="true"></i>
+      Mis películas
+    </button>
+
+    @if (isAdmin()) {
+      <hr class="user-menu__divider" />
+      <button
+        type="button"
+        class="user-menu__logout user-menu__admin"
+        [routerLink]="isAdminArea ? '/' : '/admin'"
+        (click)="popover.hide()"
+      >
+        <i
+          class="pi"
+          [class.pi-home]="isAdminArea"
+          [class.pi-cog]="!isAdminArea"
+          aria-hidden="true"
+        ></i>
+        {{ isAdminArea ? 'Volver a la app' : 'Panel de administración' }}
+      </button>
+    } @else if (isEmployee()) {
+      <hr class="user-menu__divider" />
+      <button
+        type="button"
+        class="user-menu__logout user-menu__admin"
+        [routerLink]="isEmployeeArea ? '/' : '/employee'"
+        (click)="popover.hide()"
+      >
+        <i
+          class="pi"
+          [class.pi-home]="isEmployeeArea"
+          [class.pi-qrcode]="!isEmployeeArea"
+          aria-hidden="true"
+        ></i>
+        {{ isEmployeeArea ? 'Volver a la app' : 'Panel de empleados' }}
+      </button>
+    }
+
+    <button type="button" class="user-menu__logout" (click)="toggleRewards()">
+      <i class="pi pi-gift" aria-hidden="true"></i>
+      {{ showRewards() ? 'Ocultar recompensas' : 'Canjear puntos' }}
+    </button>
+
+    @if (showRewards()) {
+      <div class="user-menu__rewards">
+        @for (reward of rewards(); track reward.id) {
+          <div class="user-menu__reward">
+            <div class="user-menu__reward-info">
+              <span class="user-menu__reward-name">{{ reward.name }}</span>
+              <span class="user-menu__reward-cost">{{ reward.points_cost }} pts</span>
+            </div>
+            <button
+              type="button"
+              class="user-menu__redeem"
+              [disabled]="(points() ?? 0) < reward.points_cost || redeemingId() === reward.id"
+              (click)="redeem(reward)"
+            >
+              {{ redeemingId() === reward.id ? '...' : 'Canjear' }}
+            </button>
+          </div>
+        } @empty {
+          <span class="user-menu__empty">No hay recompensas disponibles.</span>
+        }
+      </div>
+    }
+
+    <button type="button" class="user-menu__logout" (click)="logout(popover)">
+      <i class="pi pi-sign-out" aria-hidden="true"></i>
+      Cerrar sesión
+    </button>
+  </div>
+</p-popover>
+<!-- @if (user(); as currentUser) {
+} -->

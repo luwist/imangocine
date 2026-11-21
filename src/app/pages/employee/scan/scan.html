@@ -1,0 +1,170 @@
+<section class="scan">
+  <header class="scan__header">
+    <div>
+      <h1 class="scan__title">Validación de códigos</h1>
+      <p class="scan__subtitle">Escaneá el QR de la orden o ingresá el código a mano.</p>
+    </div>
+
+    <div class="scan__modes" role="group" aria-label="Tipo de validación">
+      <button
+        type="button"
+        class="scan__mode"
+        [class.scan__mode--active]="mode() === 'tickets'"
+        (click)="setMode('tickets')"
+      >
+        Entradas
+      </button>
+      <button
+        type="button"
+        class="scan__mode"
+        [class.scan__mode--active]="mode() === 'candy'"
+        (click)="setMode('candy')"
+      >
+        Candy Bar
+      </button>
+    </div>
+  </header>
+
+  <div class="scan__grid">
+    <article class="scan__card">
+      <h2 class="scan__card-title">Escáner QR</h2>
+
+      @if (scanning()) {
+        <video #video class="scan__video" autoplay playsinline muted></video>
+      } @else {
+        <div class="scan__placeholder">
+          <i class="pi pi-qrcode" aria-hidden="true"></i>
+          <span>La cámara está apagada</span>
+        </div>
+      }
+
+      @if (scannerStatus() === 'starting') {
+        <p class="scan__hint">Iniciando cámara...</p>
+      }
+
+      @if (scannerMessage()) {
+        <p class="scan__hint scan__hint--warning">{{ scannerMessage() }}</p>
+      }
+
+      <button
+        type="button"
+        class="scan__action"
+        (click)="scanning() ? stopScanner() : startScanner()"
+      >
+        <i [class]="scanning() ? 'pi pi-stop' : 'pi pi-camera'" aria-hidden="true"></i>
+        {{ scanning() ? 'Detener cámara' : 'Activar cámara' }}
+      </button>
+    </article>
+
+    <article class="scan__card">
+      <h2 class="scan__card-title">Código manual</h2>
+      <p class="scan__hint">Usalo si el escáner no funciona o el QR está ilegible.</p>
+
+      <label class="scan__label" for="manual-code">Código de orden</label>
+      <input
+        id="manual-code"
+        class="scan__input"
+        type="text"
+        autocomplete="off"
+        placeholder="Ej. IMG-123456"
+        [ngModel]="manualCode()"
+        (ngModelChange)="manualCode.set($event)"
+        (keyup.enter)="validateManual()"
+      />
+
+      <button
+        type="button"
+        class="scan__action"
+        [disabled]="busy() || !manualCode().trim()"
+        (click)="validateManual()"
+      >
+        <i class="pi pi-check" aria-hidden="true"></i>
+        {{ busy() ? 'Validando...' : 'Validar código' }}
+      </button>
+    </article>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="scan__alert">{{ errorMessage() }}</p>
+  }
+
+  @if (result(); as result) {
+    <article
+      class="scan__result"
+      [class.scan__result--success]="result.status === 'validated'"
+      [class.scan__result--warning]="result.status === 'already' || result.status === 'cancelled'"
+      [class.scan__result--error]="result.status === 'not_found'"
+    >
+      <header class="scan__result-header">
+        <div>
+          <span class="scan__badge">{{ mode() === 'tickets' ? 'Entradas' : 'Candy Bar' }}</span>
+          <h2 class="scan__result-title">
+            @switch (result.status) {
+              @case ('validated') {
+                {{ mode() === 'tickets' ? 'Entradas validadas' : 'Candy entregado' }}
+              }
+              @case ('already') {
+                {{ mode() === 'tickets' ? 'Entradas ya validadas' : 'Candy ya entregado' }}
+              }
+              @case ('cancelled') {
+                Orden cancelada
+              }
+              @default {
+                Orden no encontrada
+              }
+            }
+          </h2>
+        </div>
+        <span class="scan__code">{{ result.order?.code ?? '—' }}</span>
+      </header>
+
+      @if (result.order) {
+        <div class="scan__details">
+          <div class="scan__detail">
+            <span class="scan__detail-label">Película</span>
+            <span>{{ result.order.showtimes?.movies?.title ?? '—' }}</span>
+          </div>
+          <div class="scan__detail">
+            <span class="scan__detail-label">Función</span>
+            <span>{{ result.order.showtimes?.starts_at | date: "d/MM/yyyy HH:mm" }}</span>
+          </div>
+          <div class="scan__detail">
+            <span class="scan__detail-label">Sala</span>
+            <span>{{ result.order.showtimes?.rooms?.name ?? '—' }}</span>
+          </div>
+          <div class="scan__detail">
+            <span class="scan__detail-label">Total</span>
+            <span>${{ result.order.total }}</span>
+          </div>
+        </div>
+
+        @if (result.order.tickets?.length) {
+          <div class="scan__group">
+            <span class="scan__detail-label">Butacas</span>
+            <div class="scan__chips">
+              @for (ticket of result.order.tickets; track ticket.id) {
+                <span class="scan__chip">{{ ticket.seat_code }}</span>
+              }
+            </div>
+          </div>
+        }
+
+        @if (result.order.order_items?.length) {
+          <div class="scan__group">
+            <span class="scan__detail-label">Productos</span>
+            <ul class="scan__items">
+              @for (item of result.order.order_items; track item.id) {
+                <li>
+                  {{ item.products?.name ?? item.combos?.name ?? 'Ítem' }}
+                  <span>x{{ item.quantity }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      } @else {
+        <p class="scan__hint">Revisá el código e intentá de nuevo.</p>
+      }
+    </article>
+  }
+</section>

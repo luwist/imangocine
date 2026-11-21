@@ -4,41 +4,41 @@
   <h2 class="selector__title">Día</h2>
 
   <div class="picker-list">
-    @for (option of dateOptions(); track option.value) {
+    @for (day of availableDays(); track $index) {
       <button
         type="button"
         class="day-picker"
-        [ngClass]="{ 'picker---active': selectedDay() === option.value }"
-        (click)="onSelectedDate(option.value)"
+        [ngClass]="{ 'picker---active': selectedDay() == $index }"
+        (click)="onSelectedDate($index)"
       >
-        <span class="day-picker--name">{{ option.label }}</span>
-        <span class="day-picker--subname">{{ option.dayNumber }} {{ option.monthLabel }}</span>
+        <span class="day-picker--name">{{ day.label }}</span>
+        <span class="day-picker--subname">{{ day.date | date: 'd MMM' }}</span>
       </button>
     } @empty {
-      <p class="selector__empty">No hay funciones para este día.</p>
+      <p class="selector__empty">Por ahora no hay funciones disponibles para esta película.</p>
     }
   </div>
 </section>
 
-<section class="selector">
-  <h2 class="selector__title">Hora</h2>
+@if (selectedDay() >= 0) {
+  <section class="selector">
+    <h2 class="selector__title">Hora</h2>
 
-  <div class="picker-list">
-    @for (group of groupsForSelectedDate(); track group.label) {
-      @for (showtime of group.showtimes; track showtime.id) {
-        <button type="button" class="time-picker" (click)="onSelectedTime(showtime)">
+    <div class="picker-list">
+      @for (time of availableDays()[selectedDay()].showtimes; track $index) {
+        <button type="button" class="time-picker" (click)="onSelectedTime(time, $index)">
           <span
             class="time-picker--name"
-            [ngClass]="{ 'picker---active': selectedTime() === showtime.id }"
+            [ngClass]="{ 'picker---active': selectedTime() === $index }"
           >
-            {{ showtime.starts_at | date: 'h:mm a' }}
+            {{ time.starts_at | date: 'h:mm a' : '-0300' }}
           </span>
 
-          <span class="time-picker--subname">{{ showtime.format }}</span>
+          <span class="time-picker--subname">{{ time.rooms.format }}</span>
         </button>
+      } @empty {
+        <p class="selector__empty">No hay funciones para este día.</p>
       }
-    } @empty {
-      <p class="selector__empty">No hay funciones para este día.</p>
-    }
-  </div>
-</section>
+    </div>
+  </section>
+}

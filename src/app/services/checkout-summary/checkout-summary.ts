@@ -25,6 +25,8 @@ export class CheckoutSummary {
 
   readonly subtotal = computed(() => this.ticketsSubtotal() + this.foodSubtotal());
   readonly discountAmount = computed(() => this._state().discountAmount ?? 0);
+  readonly couponId = computed(() => this._state().couponId ?? null);
+  readonly couponName = computed(() => this._state().couponName ?? null);
   readonly total = computed(() => Math.max(this.subtotal() - this.discountAmount(), 0));
 
   get snapshot() {
@@ -45,6 +47,10 @@ export class CheckoutSummary {
 
   setSeats(seats: any[]): void {
     this.patch({ seats });
+  }
+
+  setCoupon(couponId: string | null, discountAmount: number, couponName: string | null): void {
+    this.patch({ couponId, discountAmount, couponName });
   }
 
   reset(): void {

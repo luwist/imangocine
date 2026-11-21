@@ -1,0 +1,84 @@
+<section class="profile">
+  <div class="container__header">
+    <h1 class="container__title">Mi perfil</h1>
+  </div>
+
+  @if (loading()) {
+    <p class="profile__status">Cargando perfil...</p>
+  } @else if (user(); as currentUser) {
+    <div class="profile__card">
+      <div class="profile__heading">
+        <img class="profile__avatar" [src]="currentUser.avatar" [alt]="currentUser.first_name" />
+        <div class="profile__identity">
+          <h2 class="profile__name">{{ currentUser.first_name }} {{ currentUser.last_name }}</h2>
+          <span class="profile__email">{{ currentUser.email }}</span>
+          <span class="profile__role">{{ roleLabel() }}</span>
+        </div>
+        <div class="profile__points">
+          <i class="pi pi-gift" aria-hidden="true"></i>
+          <span><strong>{{ points() }}</strong> puntos</span>
+        </div>
+      </div>
+
+      <hr class="profile__divider" />
+
+      <h3 class="profile__section-title">Datos personales</h3>
+
+      <dl class="profile__details">
+        <div class="profile__detail">
+          <dt>Nombre</dt>
+          <dd>{{ currentUser.first_name }}</dd>
+        </div>
+        <div class="profile__detail">
+          <dt>Apellido</dt>
+          <dd>{{ currentUser.last_name }}</dd>
+        </div>
+        <div class="profile__detail">
+          <dt>Correo electrónico</dt>
+          <dd>{{ currentUser.email }}</dd>
+        </div>
+        <div class="profile__detail">
+          <dt>Fecha de nacimiento</dt>
+          <dd>{{ formatDate(currentUser.birth_date) }}</dd>
+        </div>
+        <div class="profile__detail">
+          <dt>Tipo de sangre</dt>
+          <dd>{{ currentUser.blood_type ?? '—' }}</dd>
+        </div>
+        <div class="profile__detail">
+          <dt>Color de ojos</dt>
+          <dd class="profile__eye-color">
+            @if (eyeColor(); as color) {
+              <span class="profile__swatch" [style.background]="color.hex_code"></span>
+              {{ color.name }}
+            } @else {
+              —
+            }
+          </dd>
+        </div>
+        <div class="profile__detail">
+          <dt>Días de vacaciones</dt>
+          <dd>{{ currentUser.vacation_days ?? 0 }}</dd>
+        </div>
+        <div class="profile__detail">
+          <dt>Rol</dt>
+          <dd>{{ roleLabel() }}</dd>
+        </div>
+        <div class="profile__detail">
+          <dt>Puntos de fidelización</dt>
+          <dd>{{ points() }}</dd>
+        </div>
+        <div class="profile__detail">
+          <dt>Miembro desde</dt>
+          <dd>{{ formatDate(currentUser.created_at) }}</dd>
+        </div>
+      </dl>
+    </div>
+  } @else {
+    <div class="profile__empty">
+      <p class="profile__empty-title">No se pudo cargar tu perfil</p>
+      <p class="profile__empty-description">Iniciá sesión para ver tus datos personales.</p>
+      <a class="primary-action" routerLink="/">Volver al inicio</a>
+    </div>
+  }
+</section>
