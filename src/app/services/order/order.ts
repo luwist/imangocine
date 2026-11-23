@@ -70,6 +70,8 @@ export class Order {
   async getByCode(code: string): Promise<any | null> {
     const normalizedCode = code?.trim();
 
+    console.log(normalizedCode);
+
     if (!normalizedCode) return null;
 
     const { data, error } = await this._db.client
@@ -95,6 +97,8 @@ export class Order {
       .eq('code', normalizedCode)
       .maybeSingle();
 
+    console.log(data);
+
     if (error) throw new Error(`Failed to find order: ${error.message}`);
 
     return data;
@@ -106,6 +110,10 @@ export class Order {
     userId: string,
   ): Promise<OrderValidationResult> {
     const order = await this.getByCode(code);
+
+    console.log('ORDER VALIDATE BY CODE');
+    console.log(order);
+    console.log(code);
 
     if (!order) return { status: 'not_found', order: null };
     if (order.status === 'cancelled') return { status: 'cancelled', order };
@@ -120,6 +128,10 @@ export class Order {
       .is(timestampField, null)
       .select()
       .maybeSingle();
+
+    console.log('VALIDATE BY CODE');
+    console.log(data);
+    console.log(error);
 
     if (error) throw new Error(`Failed to validate order: ${error.message}`);
 

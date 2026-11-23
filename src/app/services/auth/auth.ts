@@ -21,6 +21,22 @@ export class AuthService {
     return this._userService.getById(user.id);
   }
 
+  async getCurrentRole(): Promise<EUserRole | null> {
+    const { data } = await this._supabaseService.client.auth.getSession();
+    const user = data.session?.user;
+
+    if (!user || user.is_anonymous) return null;
+
+    const profile = await this._userService.getById(user.id);
+
+    return (
+      profile?.role ??
+      user.user_metadata?.['role'] ??
+      user.app_metadata?.['role'] ??
+      null
+    );
+  }
+
   async register(request: any, role: EUserRole) {
     const avatar = await this._storageService.uploadImage(request.avatar);
 

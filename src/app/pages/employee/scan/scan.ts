@@ -108,6 +108,8 @@ export class Scan {
 
       const result = await this._orderService.validateByCode(normalized, this.mode(), profile.id);
 
+      console.log(result);
+
       this.result.set(result);
 
       if (result.status === 'validated') this.manualCode.set('');
