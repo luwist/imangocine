@@ -1,0 +1,45 @@
+<div class="container__header">
+  <h1 class="container__title">Actividad</h1>
+  <span class="activity__count">Últimos {{ entries().length }} registros</span>
+</div>
+
+@if (error()) {
+  <div class="activity__error">{{ error() }}</div>
+}
+
+<p-table [value]="rows()" [paginator]="true" [rows]="10">
+  <ng-template #header>
+    <tr>
+      <th>Fecha y hora</th>
+      <th>Usuario</th>
+      <th>Acción</th>
+      <!-- <th>Detalle</th> -->
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-entry>
+    <tr>
+      @if (loading()) {
+        <td><p-skeleton width="130px" height="14px" borderRadius="4px" /></td>
+        <td><p-skeleton width="140px" height="14px" borderRadius="4px" /></td>
+        <td><p-skeleton width="100px" height="14px" borderRadius="4px" /></td>
+        <td><p-skeleton width="240px" height="14px" borderRadius="4px" /></td>
+      } @else {
+        <td class="activity__date">{{ entry.created_at | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+        <td class="activity__actor">{{ entry.users.first_name }} {{ entry.users.last_name }}</td>
+        <td>
+          <span class="activity__badge" [ngClass]="'activity__badge--' + entry.action">
+            {{ labelFor(entry.action) }}
+          </span>
+        </td>
+        <!-- <td class="activity__description">{{ entry.description }}</td> -->
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template #empty>
+    <tr>
+      <td colspan="4" class="activity__empty">Todavía no hay actividad registrada.</td>
+    </tr>
+  </ng-template>
+</p-table>

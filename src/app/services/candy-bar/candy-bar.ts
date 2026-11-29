@@ -16,8 +16,7 @@ export class CandyBar {
     ]);
 
     const combosWithPrice = combos
-      .filter((combo) => combo.combo_items?.length > 0)
-      // .filter((combo) => combo.is_available) // opcional, para la vista del cliente
+      .filter((combo) => combo.combo_items?.length > 0 && combo.is_available)
       .map((combo) => ({
         ...combo,
         total_price: combo.combo_items.reduce(
@@ -58,7 +57,7 @@ export class CandyBar {
 
     const productsByCategory = new Map<string, any>();
 
-    for (const product of products) {
+    for (const product of products.filter((product) => product.is_available)) {
       const category = product.product_categories;
 
       if (!productsByCategory.has(category.id)) {

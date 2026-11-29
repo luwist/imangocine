@@ -15,3 +15,23 @@
     font-size: 14px;
   }
 }
+
+.product__price,
+.product__price-edit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.product__price-edit input {
+  width: 96px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #3a3a3e;
+  border-radius: 6px;
+  background-color: #242427;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  color-scheme: dark;
+}

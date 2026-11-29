@@ -172,10 +172,24 @@
       </div>
     }
 
+    @if (creditUsed() > 0) {
+      <div class="summary__total">
+        <span class="summary__total-label">Crédito aplicado</span>
+        <span class="summary__total-value">- {{ creditUsed() | currency: 'ARS' }}</span>
+      </div>
+    }
+
     <div class="summary__total">
       <span class="summary__total-label">Total</span>
       <span class="summary__total-value">{{ total() | currency: 'ARS' }}</span>
     </div>
+
+    @if (paymentMethodLabel(); as label) {
+      <div class="summary__total">
+        <span class="summary__total-label">Método de pago</span>
+        <span class="summary__total-value">{{ label }}</span>
+      </div>
+    }
 
     <div class="summary__footer">
       <button

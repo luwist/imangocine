@@ -44,4 +44,17 @@ export class Combo {
 
     return data;
   }
+
+  async update(changes: any, id: string): Promise<any> {
+    const { data, error } = await this._db.client
+      .from(this._tableName)
+      .update(changes)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw new Error(`Failed to update combo: ${error.message}`);
+
+    return data;
+  }
 }

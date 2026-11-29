@@ -5,6 +5,7 @@ import { provideOptimus } from '@openng/optimus-ui/config';
 import { CustomPresent } from './theme/theme';
 import localeEsAR from '@angular/common/locales/es-AR';
 import { registerLocaleData } from '@angular/common';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 registerLocaleData(localeEsAR);
 
@@ -17,5 +18,6 @@ export const appConfig: ApplicationConfig = {
       ripple: true,
     }),
     { provide: LOCALE_ID, useValue: 'es-AR' },
+    provideCharts(withDefaultRegisterables()),
   ],
 };

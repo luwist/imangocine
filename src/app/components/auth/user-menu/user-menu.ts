@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { EUserRole } from '@app/enums';
-import { AuthService, Loyalty } from '@app/services';
+import { Access, AccessLink, AuthService, Loyalty } from '@app/services';
 import { PopoverModule } from '@openng/optimus-ui/popover';
 
 @Component({
@@ -13,10 +13,12 @@ import { PopoverModule } from '@openng/optimus-ui/popover';
 export class UserMenu {
   private readonly auth = inject(AuthService);
   private readonly loyalty = inject(Loyalty);
+  private readonly access = inject(Access);
   private readonly router = inject(Router);
 
   user = input<any | null>(null);
   points = signal<number | null>(null);
+  accessLinks = signal<AccessLink[]>([]);
   rewards = signal<any[]>([]);
   showRewards = signal(false);
   redeemingId = signal<string | null>(null);
@@ -35,7 +37,9 @@ export class UserMenu {
     const user = this.user();
 
     return (
-      user?.role === EUserRole.Employee || user?.user_metadata?.['role'] === EUserRole.Employee
+      user?.role === EUserRole.Employee ||
+      user?.user_metadata?.['role'] === EUserRole.Employee ||
+      Boolean(user?.role_id)
     );
   });
 
@@ -47,10 +51,12 @@ export class UserMenu {
     effect(() => {
       const user = this.user();
 
-      if (user?.id) {
+      if (user) {
         void this.loadPoints();
+        void this.loadAccess();
       } else {
         this.points.set(null);
+        this.accessLinks.set([]);
         this.rewards.set([]);
         this.showRewards.set(false);
       }
@@ -66,6 +72,16 @@ export class UserMenu {
       this.points.set(await this.loyalty.getBalance(user.id));
     } catch {
       this.points.set(0);
+    }
+  }
+
+  async loadAccess(): Promise<void> {
+    try {
+      const context = await this.access.getContext(this.user());
+
+      this.accessLinks.set(this.isAdmin() ? [] : context.links);
+    } catch {
+      this.accessLinks.set([]);
     }
   }
 

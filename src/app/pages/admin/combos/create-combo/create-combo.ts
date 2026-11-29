@@ -9,6 +9,8 @@ import { InputNumberModule } from '@openng/optimus-ui/inputnumber';
 import { Combo, ComboCategory, Product, ProductCategory, Storage } from '@app/services';
 import { ImageUploaderComponent } from '@app/components/ui';
 import { ComboItemsEditor } from './combo-items-editor/combo-items-editor';
+import { MessageService } from '@openng/optimus-ui/api';
+import { ToastModule } from '@openng/optimus-ui/toast';
 
 @Component({
   imports: [
@@ -21,7 +23,9 @@ import { ComboItemsEditor } from './combo-items-editor/combo-items-editor';
     ImageUploaderComponent,
     InputNumberModule,
     ComboItemsEditor,
+    ToastModule,
   ],
+  providers: [MessageService],
   selector: 'app-create-combo',
   styleUrl: './create-combo.scss',
   templateUrl: './create-combo.html',
@@ -32,6 +36,7 @@ export class CreateCombo {
   private _comboRepository = inject(Combo);
   private _productRepository = inject(Product);
   private _storageService = inject(Storage);
+  private readonly _messageService = inject(MessageService);
 
   categories = signal<any[]>([]);
   products = signal<any[]>([]);
@@ -72,15 +77,14 @@ export class CreateCombo {
   }
 
   async onCreate() {
-    try {
-      if (this.form.invalid) return this.form.markAllAsTouched();
+    if (this.form.invalid) return this.form.markAllAsTouched();
 
+    this.isLoading.set(true);
+
+    try {
       const data = this.form.getRawValue() as any;
 
       this.form.markAsPending();
-
-      console.log(this.comboItems());
-      console.log(data);
 
       const image = await this._storageService.uploadImage(data.image);
 
@@ -91,8 +95,6 @@ export class CreateCombo {
         image: image,
       });
 
-      console.log(combo);
-
       const comboItems = this.comboItems().map((x: any) => {
         return {
           combo_id: combo.id,
@@ -101,15 +103,26 @@ export class CreateCombo {
         };
       });
 
-      console.log(comboItems);
-
       await this._comboRepository.addComboItems(comboItems);
+
+      this._messageService.add({
+        severity: 'success',
+        summary: 'Combo creado',
+        detail: `${data.name} se creó correctamente.`,
+      });
 
       this.visible.set(false);
 
       this.form.reset();
-    } catch (error) {
-      console.log(error);
+      this.comboItems.set([]);
+    } catch {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo crear el combo. Intentá de nuevo.',
+      });
+    } finally {
+      this.isLoading.set(false);
     }
   }
 }

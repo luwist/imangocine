@@ -1,24 +1,31 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { CommonModule, formatCurrency } from '@angular/common';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { MessageService } from '@openng/optimus-ui/api';
+import { ToastModule } from '@openng/optimus-ui/toast';
 import {
   AuthService,
   CheckoutNavigation,
   CheckoutSummary,
   CouponService,
+  Credit,
   Loyalty,
   Order,
+  SeatMapService,
   Ticket,
 } from '@app/services';
 import { OrderItemRepository } from '@app/repositories';
 import { CouponDTO } from '@app/dto';
+import { EPaymentMethod } from '@app/enums';
 
 @Component({
-  imports: [ReactiveFormsModule, InputTextModule],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ToastModule],
   selector: 'app-payment-step',
   styleUrl: './payment-step.scss',
   templateUrl: './payment-step.html',
+  providers: [MessageService],
 })
 export class PaymentStep {
   private readonly _router = inject(Router);
@@ -27,8 +34,11 @@ export class PaymentStep {
   private readonly _orderRepository = inject(Order);
   private readonly _authService = inject(AuthService);
   private readonly _couponService = inject(CouponService);
+  private readonly _creditService = inject(Credit);
   private readonly _loyaltyService = inject(Loyalty);
   private readonly _ticketRepository = inject(Ticket);
+  private readonly _seatMapService = inject(SeatMapService);
+  private readonly _messageService = inject(MessageService);
 
   private readonly _orderItemRepository = inject(OrderItemRepository);
 
@@ -36,13 +46,53 @@ export class PaymentStep {
     firstName: new FormControl('', Validators.required),
     lastName: new FormControl('', Validators.required),
     email: new FormControl('', [Validators.required, Validators.email]),
+    paymentMethod: new FormControl<EPaymentMethod | null>(EPaymentMethod.Cash, Validators.required),
   });
+
+  readonly paymentMethods = [
+    { value: EPaymentMethod.Cash, label: 'Efectivo en taquilla', icon: 'pi pi-wallet' },
+    { value: EPaymentMethod.Card, label: 'Tarjeta (simulada)', icon: 'pi pi-credit-card' },
+  ];
 
   readonly showRegistrationBanner = signal(false);
   readonly welcomeDiscountPercent = signal<number | null>(null);
+  readonly creditBalance = signal(0);
+  readonly useCredit = signal(false);
+  readonly creditInput = signal<number | null>(null);
+  readonly creditError = signal<string | null>(null);
+  readonly amountToPay = computed(() => this._checkoutSummary.total());
+
+  readonly maxCredit = computed(
+    () =>
+      Math.round(Math.min(this.creditBalance(), this._checkoutSummary.amountBeforeCredit()) * 100) /
+      100,
+  );
 
   getFormControl(controlName: string) {
     return this.form.get(controlName);
+  }
+
+  onUseCreditChange(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+
+    this.useCredit.set(checked);
+
+    if (checked && !this.creditInput()) this.creditInput.set(this.maxCredit());
+
+    this._applyCredit();
+  }
+
+  onCreditInput(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+
+    this.creditInput.set(Number.isFinite(value) ? value : 0);
+    this._applyCredit();
+  }
+
+  onPaymentMethodChange(event: Event): void {
+    const method = (event.target as HTMLInputElement).value as EPaymentMethod;
+
+    this._checkoutSummary.setPaymentMethod(method);
   }
 
   constructor() {
@@ -53,6 +103,12 @@ export class PaymentStep {
 
   async ngOnInit() {
     const profile = await this._authService.getCurrentProfile();
+
+    this.creditBalance.set(
+      profile?.id ? await this._creditService.getBalance(profile.id).catch(() => 0) : 0,
+    );
+    this._applyCredit();
+    this._checkoutSummary.setPaymentMethod(this.form.controls.paymentMethod.value);
 
     let coupon: CouponDTO | null = null;
 
@@ -102,7 +158,53 @@ export class PaymentStep {
       return false;
     }
 
+    const profile = await this._authService.getCurrentProfile();
+
+    this._applyCredit();
+
+    if (this.creditError()) return false;
+
+    const creditUsed = this._checkoutSummary.creditUsed();
+
+    if (creditUsed > 0 && !profile?.id) {
+      this.creditError.set('Iniciá sesión para usar el crédito de tu cuenta.');
+
+      return false;
+    }
+
+    const paymentMethod = this.form.controls.paymentMethod.value;
+
+    if (!paymentMethod) return false;
+
+    this._checkoutSummary.setPaymentMethod(paymentMethod);
+
     const state = this._checkoutSummary.snapshot;
+
+    if (!state.showtime?.id || !state.seats?.length) return false;
+
+    let occupiedSeats: string[];
+
+    try {
+      occupiedSeats = await this._seatMapService.getOccupiedSeats(state.showtime.id, state.userId);
+    } catch {
+      this._messageService.add({
+        severity: 'error',
+        detail: 'No se pudo verificar la disponibilidad de las butacas. Intentá de nuevo.',
+      });
+
+      return false;
+    }
+
+    const unavailableSeats = state.seats.filter((seat: any) => occupiedSeats.includes(seat.code));
+
+    if (unavailableSeats.length) {
+      this._messageService.add({
+        severity: 'error',
+        detail: 'Algunas butacas ya no están disponibles. Volvé al paso de asientos para elegir otras.',
+      });
+
+      return false;
+    }
 
     const order = await this._orderRepository.add({
       user_id: state.userId,
@@ -110,9 +212,15 @@ export class PaymentStep {
       coupon_id: state.couponId ?? null,
       subtotal: this._checkoutSummary.subtotal(),
       discount_amount: this._checkoutSummary.discountAmount(),
+      credit_used: creditUsed,
       total: this._checkoutSummary.total(),
+      // payment_method: paymentMethod,
       status: 'paid',
     });
+
+    if (creditUsed > 0 && profile?.id) {
+      await this._creditService.spend(profile.id, creditUsed, order.id);
+    }
 
     if (state.couponId && state.userId) {
       await this._couponService.redeem(state.couponId, state.userId, order.id);
@@ -128,6 +236,14 @@ export class PaymentStep {
 
     await this._ticketRepository.add(seats);
 
+    try {
+      await this._seatMapService.releaseSeats(
+        order.showtime_id,
+        seats.map((seat: any) => seat.seat_code),
+        state.userId,
+      );
+    } catch {}
+
     if (state.food.length > 0) {
       const orderItems = state.food.map((entry: any) => ({
         order_id: order.id,
@@ -140,7 +256,6 @@ export class PaymentStep {
       await this._orderItemRepository.add(orderItems);
     }
 
-    const profile = await this._authService.getCurrentProfile();
     if (profile?.id) {
       try {
         await this._loyaltyService.earnFromOrder(
@@ -165,5 +280,31 @@ export class PaymentStep {
     this._checkoutSummary.reset();
 
     return true;
+  }
+
+  private _applyCredit(): void {
+    if (!this.useCredit()) {
+      this.creditError.set(null);
+      this._checkoutSummary.setCreditAmount(0);
+
+      return;
+    }
+
+    const amount = Number(this.creditInput() ?? 0);
+    const max = this.maxCredit();
+
+    if (amount <= 0 || amount > max) {
+      this.creditError.set(
+        max > 0
+          ? `Ingresá un monto entre ${formatCurrency(0, 'es-AR', '$', 'ARS')} y ${formatCurrency(max, 'es-AR', '$', 'ARS')}.`
+          : 'No tenés crédito disponible para usar en esta compra.',
+      );
+      this._checkoutSummary.setCreditAmount(0);
+
+      return;
+    }
+
+    this.creditError.set(null);
+    this._checkoutSummary.setCreditAmount(Math.round(amount * 100) / 100);
   }
 }

@@ -112,7 +112,7 @@ export class Showtime {
           () => subscriber.next(),
         )
         .subscribe((status) => {
-          if (status === 'CHANNEL_ERROR') {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
             subscriber.error(new Error('Could not subscribe to showtimes channel'));
           }
         });

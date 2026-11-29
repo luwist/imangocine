@@ -1,3 +1,5 @@
+<p-toast position="bottom-center" />
+
 <button type="button" pButton (click)="onOpen()">
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path
@@ -139,7 +141,7 @@
   <ng-template #footer>
     <div class="drawer__footer">
       <button pButton [text]="true" class="drawer__button">Cancelar</button>
-      <button pButton class="drawer__button" (click)="onCreate()">
+      <button pButton class="drawer__button" [disabled]="isLoading()" (click)="onCreate()">
         @if (isLoading()) {
           <div class="spinner">
             <svg

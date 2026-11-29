@@ -1,0 +1,120 @@
+<div class="container__header dashboard__header">
+  <div>
+    <h1 class="container__title">Reportes</h1>
+    <p class="dashboard__subtitle">Ventas y facturación por período</p>
+  </div>
+</div>
+
+<div class="dashboard__filters">
+  <div class="dashboard__filter">
+    <label for="reports-range">Período</label>
+    <select id="reports-range" [value]="range()" (change)="onRangeChange($event)">
+      <option value="last30">Últimos 30 días</option>
+      <option value="last90">Últimos 90 días</option>
+      <option value="custom">Personalizado</option>
+    </select>
+  </div>
+
+  <div class="dashboard__filter">
+    <label for="reports-from">Desde</label>
+    <input
+      id="reports-from"
+      type="date"
+      [value]="fromDate()"
+      [max]="toDate()"
+      (change)="onFromChange($event)"
+    />
+  </div>
+
+  <div class="dashboard__filter">
+    <label for="reports-to">Hasta</label>
+    <input
+      id="reports-to"
+      type="date"
+      [value]="toDate()"
+      [min]="fromDate()"
+      (change)="onToChange($event)"
+    />
+  </div>
+
+  <button type="button" class="secondary-action" (click)="load()">Aplicar filtros</button>
+  <span class="dashboard__period-label">{{ rangeLabel() }}</span>
+</div>
+
+@if (error()) {
+  <div class="dashboard__error">{{ error() }}</div>
+}
+
+<section class="dashboard__summary">
+  @if (loading()) {
+    @for (item of [1, 2, 3, 4, 5]; track item) {
+      <div class="summary-card">
+        <span class="summary-card__label">Cargando…</span>
+      </div>
+    }
+  } @else if (summary(); as summary) {
+    <div class="summary-card">
+      <span class="summary-card__label">Facturación</span>
+      <strong class="summary-card__value">
+        {{ summary.billing | currency: 'ARS' : 'symbol' : '1.2-2' }}
+      </strong>
+    </div>
+    <div class="summary-card">
+      <span class="summary-card__label">Órdenes pagadas</span>
+      <strong class="summary-card__value">{{ summary.orders }}</strong>
+    </div>
+    <div class="summary-card">
+      <span class="summary-card__label">Entradas vendidas</span>
+      <strong class="summary-card__value">{{ summary.tickets }}</strong>
+    </div>
+    <div class="summary-card">
+      <span class="summary-card__label">Unidades de candy bar</span>
+      <strong class="summary-card__value">{{ summary.candyUnits }}</strong>
+    </div>
+    <div class="summary-card">
+      <span class="summary-card__label">Ticket promedio</span>
+      <strong class="summary-card__value">
+        {{ summary.averageOrder | currency: 'ARS' : 'symbol' : '1.2-2' }}
+      </strong>
+    </div>
+  }
+</section>
+
+<section class="dashboard__billing">
+  <div class="container__header">
+    <h2 class="container__title">Detalle de facturación</h2>
+    <span class="dashboard__count">{{ rows().length }} órdenes</span>
+  </div>
+
+  <p-table [value]="rows()" [paginator]="true" [rows]="8">
+    <ng-template #header>
+      <tr>
+        <th>Orden</th>
+        <th>Fecha</th>
+        <th>Película</th>
+        <th>Sala</th>
+        <th>Entradas</th>
+        <th>Total</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-row>
+      <tr>
+        <td class="dashboard__code">{{ row.code }}</td>
+        <td>{{ row.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ row.movie }}</td>
+        <td>{{ row.room }}</td>
+        <td>{{ row.tickets }}</td>
+        <td class="dashboard__total">{{ row.total | currency: 'ARS' : 'symbol' : '1.2-2' }}</td>
+      </tr>
+    </ng-template>
+
+    <ng-template #empty>
+      <tr>
+        <td colspan="6" class="dashboard-card__empty">
+          No hay facturación para el período seleccionado.
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</section>

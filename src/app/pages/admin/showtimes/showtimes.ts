@@ -1,14 +1,11 @@
-import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { debounceTime } from 'rxjs';
+import { debounceTime, retry } from 'rxjs';
 import { Showtime } from '@app/services';
-import { ButtonModule } from '@openng/optimus-ui/button';
-import { SkeletonModule } from '@openng/optimus-ui/skeleton';
-import { TableModule } from '@openng/optimus-ui/table';
 import { CreateShowtime } from './create-showtime/create-showtime';
+import { ShowtimeTimeline } from './showtime-timeline/showtime-timeline';
 
 @Component({
-  imports: [CommonModule, ButtonModule, TableModule, SkeletonModule, CreateShowtime],
+  imports: [CreateShowtime, ShowtimeTimeline],
   selector: 'app-showtimes',
   styleUrl: './showtimes.scss',
   templateUrl: './showtimes.html',
@@ -21,25 +18,33 @@ export class Showtimes {
   loading = signal(true);
   skeletonRows = [1, 2, 3, 4, 5, 6];
 
-  async ngOnInit() {
-    try {
-      this.showtimes.set(await this._showtimeService.getList());
-    } finally {
-      this.loading.set(false);
-    }
-
+  ngOnInit() {
     const subscription = this._showtimeService
       .watchChanges()
-      .pipe(debounceTime(200))
+      .pipe(retry({ count: 5, delay: 1000 }), debounceTime(200))
       .subscribe({
         next: () => void this._loadShowtimes(),
         error: () => {},
       });
 
     this._destroyRef.onDestroy(() => subscription.unsubscribe());
+
+    void this._loadInitialShowtimes();
+  }
+
+  private async _loadInitialShowtimes() {
+    try {
+      this.showtimes.set(await this._showtimeService.getList());
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   private async _loadShowtimes() {
-    this.showtimes.set(await this._showtimeService.getList());
+    try {
+      this.showtimes.set(await this._showtimeService.getList());
+    } catch {
+      return;
+    }
   }
 }

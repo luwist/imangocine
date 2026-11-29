@@ -1,65 +1,10 @@
 <div class="container__header">
-  <h1 class="container__title">Funciones</h1>
+  <div>
+    <h1 class="container__title">Funciones</h1>
+    <p class="container__subtitle">Distribución de funciones por día y horario</p>
+  </div>
 
   <app-create-showtime />
 </div>
 
-<p-table [value]="loading() ? skeletonRows : showtimes()" [paginator]="true" [rows]="6">
-  <ng-template #header>
-    <tr>
-      <th>Película</th>
-      <th>Sala</th>
-      <th>Formato</th>
-      <th>Idioma</th>
-      <th>Horario</th>
-    </tr>
-  </ng-template>
-
-  <ng-template #body let-showtime>
-    <tr>
-      @if (loading()) {
-        <td>
-          <div class="movies__info">
-            <p-skeleton width="44px" height="56px" borderRadius="6px" />
-            <p-skeleton width="140px" height="16px" />
-          </div>
-        </td>
-        <td><p-skeleton width="70px" height="16px" borderRadius="50px" /></td>
-        <td><p-skeleton width="110px" height="16px" borderRadius="50px" /></td>
-        <td><p-skeleton width="40px" height="16px" borderRadius="50px" /></td>
-        <td><p-skeleton width="160px" height="16px" borderRadius="50px" /></td>
-      } @else {
-        <td>
-          <div class="movies__info">
-            <img
-              [src]="showtime.movie.poster"
-              [alt]="showtime.movie.title"
-              class="movies__poster"
-            />
-            <span>{{ showtime.movie.title }}</span>
-          </div>
-        </td>
-        <td>
-          {{ showtime.room.name }}
-        </td>
-        <td>{{ showtime.room.format }}</td>
-        <td>
-          @switch (showtime.language) {
-            @case ('original') {
-              Original
-            }
-
-            @case ('subtitled') {
-              Subtitulado
-            }
-
-            @case ('dubbed') {
-              Doblado
-            }
-          }
-        </td>
-        <td>{{ showtime.starts_at | date: 'short' }}</td>
-      }
-    </tr>
-  </ng-template>
-</p-table>
+<app-showtime-timeline [showtimes]="showtimes()" [loading]="loading()" />

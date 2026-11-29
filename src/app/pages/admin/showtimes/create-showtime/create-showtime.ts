@@ -10,7 +10,7 @@ import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
 import { InputMaskModule } from '@openng/optimus-ui/inputmask';
 import { ToastModule } from '@openng/optimus-ui/toast';
 import { MessageService } from '@openng/optimus-ui/api';
-import { MovieService, Showtime } from '@app/services';
+import { ActivityLog, MovieService, Showtime } from '@app/services';
 import { toIsoDate } from '@app/utils';
 import {
   dateNotBeforeValidator,
@@ -60,6 +60,7 @@ const LANGUAGE: any = {
 export class CreateShowtime {
   private _movieService = inject(MovieService);
   private _showtimeRepository = inject(Showtime);
+  private readonly _activityLog = inject(ActivityLog);
   private readonly _messageService = inject(MessageService);
 
   formatOptions = ['2D', '3D', '4D', '5D'];
@@ -132,7 +133,10 @@ export class CreateShowtime {
     try {
       const data = this.form.getRawValue() as any;
 
-      await this._showtimeRepository.createShowtime({
+      console.log('CREAR FUNCION');
+      console.log(data);
+
+      const datita = await this._showtimeRepository.createShowtime({
         p_movie_id: data.movie.id,
         p_formats: data.formats,
         p_languages: data.languages.map((l: any) => LANGUAGE[l]),
@@ -141,6 +145,24 @@ export class CreateShowtime {
         p_date_from: toIsoDate(data.startDate),
         p_date_to: toIsoDate(data.endDate),
       });
+
+      console.log('DATITA');
+      console.log(datita);
+
+      await this._activityLog.register(
+        'showtime_created',
+        `Creó funciones de ${data.movie.title}.`,
+        {
+          movieId: data.movie.id,
+          movie: data.movie.title,
+          formats: data.formats,
+          languages: data.languages,
+          days: data.days,
+          startTime: data.startTime,
+          dateFrom: toIsoDate(data.startDate),
+          dateTo: toIsoDate(data.endDate),
+        },
+      );
 
       this._messageService.add({
         severity: 'success',

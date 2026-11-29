@@ -1,17 +1,26 @@
 import { inject, Service } from '@angular/core';
 import { Supabase } from '../supabase';
+import { ActivityLog } from '../activity-log';
 
 export type OrderValidationMode = 'tickets' | 'candy';
+
+const CANCELLATION_WINDOW_MS = 2 * 60 * 60 * 1000;
 
 export interface OrderValidationResult {
   status: 'validated' | 'already' | 'not_found' | 'cancelled';
   order: any | null;
 }
 
+export interface OrderCancellationResult {
+  order: any | null;
+  credit: number;
+}
+
 @Service()
 export class Order {
   private _tableName = 'orders';
   private _db = inject(Supabase);
+  private _activityLog = inject(ActivityLog);
 
   async add(table: any): Promise<any> {
     const { data, error } = await this._db.client
@@ -135,6 +144,51 @@ export class Order {
 
     if (error) throw new Error(`Failed to validate order: ${error.message}`);
 
+    if (data) {
+      await this._activityLog.register(
+        'qr_validated',
+        `Validó el QR de la orden ${order.code} (${mode === 'tickets' ? 'entradas' : 'candy'}).`,
+        { orderId: order.id, orderCode: order.code, mode },
+        userId,
+      );
+    }
+
     return { status: data ? 'validated' : 'already', order: { ...order, ...data } };
+  }
+
+  cancellationBlocker(order: any): string | null {
+    if (!order) return 'No se encontró la compra.';
+    if (order.status === 'cancelled') return 'La compra ya fue cancelada.';
+    if (order.status !== 'paid') return 'Esta compra no se puede cancelar.';
+    if (order.tickets_validated_at || order.candy_delivered_at) {
+      return 'La compra ya fue utilizada y no se puede cancelar.';
+    }
+
+    const startsAt = new Date(order.showtimes?.starts_at).getTime();
+
+    if (!Number.isFinite(startsAt)) return 'No se pudo verificar el horario de la función.';
+    if (startsAt - Date.now() < CANCELLATION_WINDOW_MS) {
+      return 'Solo se pueden cancelar compras hasta 2 horas antes de la función.';
+    }
+
+    return null;
+  }
+
+  canCancel(order: any): boolean {
+    return this.cancellationBlocker(order) === null;
+  }
+
+  async cancel(id: string): Promise<OrderCancellationResult> {
+    console.log('CANCELANDO LA ORDEN');
+    console.log(id);
+    const { data, error } = await this._db.client.rpc('cancel_order_with_credit', {
+      p_order_id: id,
+    });
+
+    console.log(data);
+    console.log(error);
+    if (error) throw new Error(error.message || 'No se pudo cancelar la compra.');
+
+    return { order: await this.getById(id), credit: Number(data ?? 0) };
   }
 }

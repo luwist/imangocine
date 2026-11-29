@@ -5,8 +5,8 @@ import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PosterUpload } from '@app/components';
-import { Genre, MovieRequestDTO } from '@app/dto';
-import { GenreService, MovieService } from '@app/services';
+import { Genre, MovieProposalDTO, MovieRequestDTO } from '@app/dto';
+import { GenreService, MovieProposal, MovieService } from '@app/services';
 import { InputMaskModule } from '@openng/optimus-ui/inputmask';
 import { ToastModule } from '@openng/optimus-ui/toast';
 import { MessageService } from '@openng/optimus-ui/api';
@@ -31,10 +31,13 @@ import { dateValidator } from '@app/validators';
 })
 export class CreateMovie implements OnInit {
   private _router = inject(Router);
+  private readonly _route = inject(ActivatedRoute);
 
   private _genreService = inject(GenreService);
 
   private _movieService = inject(MovieService);
+
+  private readonly _proposalService = inject(MovieProposal);
 
   private readonly _messageService = inject(MessageService);
 
@@ -50,48 +53,71 @@ export class CreateMovie implements OnInit {
   ];
 
   genres = signal<Genre[]>([]);
+  proposal = signal<MovieProposalDTO | null>(null);
 
   submitting = signal(false);
 
   error = signal<string | null>(null);
 
-  form = new FormGroup({
-    poster: new FormControl<File | null>(null, Validators.required),
-    title: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
-    synopsis: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
-    duration: new FormControl<number | null>(null, Validators.required),
-    released: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required, dateValidator],
-    }),
-    ageRating: new FormControl<number>(0, {
-      nonNullable: true,
-      validators: Validators.required,
-    }),
-    genres: new FormControl<string[]>([], {
-      nonNullable: true,
-      validators: Validators.required,
-    }),
-    presaleEnabled: new FormControl<boolean>(false, { nonNullable: true }),
-    presalePrice: new FormControl<number | null>(null),
-  }, {
-    validators: (group) => {
-      const presaleEnabled = group.get('presaleEnabled')?.value;
-      const presalePrice = group.get('presalePrice')?.value;
-
-      if (!presaleEnabled) return null;
-
-      const invalidPrice =
-        presalePrice === null ||
-        Number.isNaN(Number(presalePrice)) ||
-        Number(presalePrice) <= 0;
-
-      return invalidPrice ? { presalePriceRequired: true } : null;
+  form = new FormGroup(
+    {
+      poster: new FormControl<File | null>(null, Validators.required),
+      title: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
+      synopsis: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
+      duration: new FormControl<number | null>(null, Validators.required),
+      released: new FormControl<string>('', {
+        nonNullable: true,
+        validators: [Validators.required, dateValidator],
+      }),
+      ageRating: new FormControl<number>(0, {
+        nonNullable: true,
+        validators: Validators.required,
+      }),
+      genres: new FormControl<string[]>([], {
+        nonNullable: true,
+        validators: Validators.required,
+      }),
+      presaleEnabled: new FormControl<boolean>(false, { nonNullable: true }),
+      presalePrice: new FormControl<number | null>(null),
     },
-  });
+    {
+      validators: (group) => {
+        const presaleEnabled = group.get('presaleEnabled')?.value;
+        const presalePrice = group.get('presalePrice')?.value;
+
+        if (!presaleEnabled) return null;
+
+        const invalidPrice =
+          presalePrice === null || Number.isNaN(Number(presalePrice)) || Number(presalePrice) <= 0;
+
+        return invalidPrice ? { presalePriceRequired: true } : null;
+      },
+    },
+  );
 
   async ngOnInit() {
     this.genres.set(await this._genreService.getList());
+
+    const proposalId = this._route.snapshot.queryParamMap.get('proposal');
+
+    if (!proposalId) return;
+
+    try {
+      const proposal = await this._proposalService.getById(proposalId);
+
+      this.proposal.set(proposal);
+
+      if (proposal) {
+        this.form.patchValue({
+          title: proposal.title,
+          synopsis: proposal.descripcion,
+        });
+      }
+    } catch {
+      this.error.set(
+        'No se pudo cargar la propuesta aceptada. Podés completar el formulario manualmente.',
+      );
+    }
   }
 
   isGenreSelected(id: string) {

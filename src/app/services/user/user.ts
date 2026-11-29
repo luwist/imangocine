@@ -16,6 +16,25 @@ export class User {
     return data ?? null;
   }
 
+  async getList(): Promise<any[]> {
+    const { data, error } = await this._db.client.from(this._tableName).select('*');
+
+    if (error) throw new Error(`Failed to load users: ${error.message}`);
+
+    return data ?? [];
+  }
+
+  async getListByRole(role: string): Promise<any[]> {
+    const { data, error } = await this._db.client
+      .from(this._tableName)
+      .select('*')
+      .eq('role', role);
+
+    if (error) throw new Error(`Failed to load users: ${error.message}`);
+
+    return data ?? [];
+  }
+
   async add(request: any): Promise<any> {
     const { data, error } = await this._db.client
       .from(this._tableName)

@@ -1,0 +1,66 @@
+<div class="container__header">
+  <h1 class="container__title">Usuarios</h1>
+  <span class="users__count">{{ users().length }} registrados</span>
+</div>
+
+@if (error()) {
+  <div class="users__error">{{ error() }}</div>
+}
+
+<p-table [value]="rows()" [paginator]="!loading()" [rows]="10">
+  <ng-template #header>
+    <tr>
+      <th>Usuario</th>
+      <th>Correo</th>
+      <th>Rol</th>
+      <th>Nacimiento</th>
+      <th>Vacaciones</th>
+      <th>Registro</th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-user>
+    <tr>
+      @if (loading()) {
+        <td>
+          <div class="users__info">
+            <p-skeleton width="32px" height="32px" borderRadius="50%" />
+            <p-skeleton width="140px" height="14px" />
+          </div>
+        </td>
+        <td><p-skeleton width="160px" height="14px" /></td>
+        <td><p-skeleton width="80px" height="14px" borderRadius="50px" /></td>
+        <td><p-skeleton width="90px" height="14px" /></td>
+        <td><p-skeleton width="50px" height="14px" /></td>
+        <td><p-skeleton width="90px" height="14px" /></td>
+      } @else {
+        <td>
+          <div class="users__info">
+            @if (user.avatar) {
+              <img class="users__avatar" [src]="user.avatar" [alt]="user.first_name" />
+            } @else {
+              <span class="users__avatar users__avatar--placeholder">{{ initialOf(user) }}</span>
+            }
+
+            <span class="users__name">{{ user.first_name }} {{ user.last_name }}</span>
+          </div>
+        </td>
+        <td class="users__email">{{ user.email }}</td>
+        <td>
+          <span class="users__badge" [ngClass]="'users__badge--' + user.role">
+            {{ roleLabel(user.role) }}
+          </span>
+        </td>
+        <td class="users__muted">{{ formatDate(user.birth_date) }}</td>
+        <td>{{ user.vacation_days ?? 0 }}</td>
+        <td class="users__muted">{{ formatDate(user.created_at) }}</td>
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template #empty>
+    <tr>
+      <td colspan="6" class="users__empty">Todavía no hay usuarios registrados.</td>
+    </tr>
+  </ng-template>
+</p-table>

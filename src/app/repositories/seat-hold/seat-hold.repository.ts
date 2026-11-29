@@ -1,11 +1,13 @@
 import { inject, Service } from '@angular/core';
 import { Supabase } from '@app/services';
+import { RealtimeChannel } from '@supabase/supabase-js';
 import { Observable } from 'rxjs';
 
 @Service()
 export class SeatHoldRepository {
   private _tableName = 'seat_holds';
   private _db = inject(Supabase);
+  private readonly _channels = new Map<string, RealtimeChannel>();
 
   async hold(showtimeId: string, seatCode: string): Promise<string> {
     const { data, error } = await this._db.client.rpc('hold_seat', {
@@ -63,15 +65,34 @@ export class SeatHoldRepository {
           },
           () => subscriber.next(),
         )
+        .on('broadcast', { event: 'seat-hold-changed' }, () => subscriber.next())
         .subscribe((status) => {
-          if (status === 'CHANNEL_ERROR') {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
             subscriber.error(new Error('Could not subscribe to seat holds channel'));
           }
         });
 
+      this._channels.set(showtimeId, channel);
+
       return () => {
+        if (this._channels.get(showtimeId) === channel) {
+          this._channels.delete(showtimeId);
+        }
+
         void this._db.client.removeChannel(channel);
       };
+    });
+  }
+
+  async notifyHoldChange(showtimeId: string): Promise<void> {
+    const channel = this._channels.get(showtimeId);
+
+    if (!channel) return;
+
+    await channel.send({
+      type: 'broadcast',
+      event: 'seat-hold-changed',
+      payload: { showtimeId },
     });
   }
 }

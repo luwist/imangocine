@@ -18,4 +18,21 @@ describe('Auth', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('rechaza una fecha de nacimiento futura', () => {
+    const control = component.registerForm.controls['birthDate'];
+
+    control.setValue('01/01/2100');
+
+    expect(control.hasError('futureDate')).toBe(true);
+    expect(component.registerForm.invalid).toBe(true);
+  });
+
+  it('acepta una fecha de nacimiento pasada', () => {
+    const control = component.registerForm.controls['birthDate'];
+
+    control.setValue('01/01/2000');
+
+    expect(control.valid).toBe(true);
+  });
 });

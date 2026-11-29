@@ -1,0 +1,101 @@
+.movie-proposals {
+  &__subtitle {
+    margin: 6px 0 0;
+    color: #888888;
+    font-size: 14px;
+  }
+
+  &__count {
+    color: #888888;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  &__error {
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    border: 1px solid #fe1d3b;
+    border-radius: 8px;
+    background-color: rgba(254, 29, 59, 0.08);
+    color: #ff8095;
+    font-size: 14px;
+  }
+
+  &__date {
+    color: #888888;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  &__client {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__title {
+    font-weight: 600;
+    max-width: 200px;
+  }
+
+  &__text {
+    max-width: 260px;
+    color: #b5b5b5;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  &__badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 50px;
+    background-color: #2a2a2e;
+    color: #d4d4d8;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &--pending {
+      background-color: rgba(255, 159, 67, 0.16);
+      color: #ffc48a;
+    }
+
+    &--accepted {
+      background-color: rgba(0, 184, 153, 0.16);
+      color: #6ee7c4;
+    }
+
+    &--rejected {
+      background-color: rgba(254, 29, 59, 0.16);
+      color: #ff8095;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  &__accept {
+    background-color: #00b899 !important;
+    border-color: #00b899 !important;
+    color: #0b1f1a !important;
+  }
+
+  &__reject {
+    color: #ff8095 !important;
+  }
+
+  &__reviewed {
+    color: #888888;
+    font-size: 13px;
+  }
+
+  &__empty {
+    padding: 24px 0;
+    color: #888888;
+    font-size: 14px;
+    text-align: center;
+  }
+}

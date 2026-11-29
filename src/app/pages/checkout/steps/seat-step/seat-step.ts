@@ -1,12 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessageService } from '@openng/optimus-ui/api';
 import { ToastModule } from '@openng/optimus-ui/toast';
 import { SeatMap } from './seat-map/seat-map';
 import { SeatLegend } from './seat-legend/seat-legend';
 import { ActivatedRoute } from '@angular/router';
-import { CheckoutSummary, Room, SeatMapService, SessionId, Supabase } from '@app/services';
+import { CheckoutSummary, SeatMapService, SessionId } from '@app/services';
 import { buildSeatRows } from './seat-layout';
-import { SeatHoldRepository } from '@app/repositories';
 
 @Component({
   imports: [ToastModule, SeatMap, SeatLegend],
@@ -18,14 +18,10 @@ import { SeatHoldRepository } from '@app/repositories';
 export class SeatStep {
   readonly maxSeats = 5;
 
-  private readonly _seatHoldRepository = inject(SeatHoldRepository);
-
-  private readonly _seatMapService = inject(SeatMapService);
-
+  private readonly _destroyRef = inject(DestroyRef);
   private readonly _messageService = inject(MessageService);
   private readonly _route = inject(ActivatedRoute);
-  private readonly _supabase = inject(Supabase);
-  private readonly _seatHolds = inject(Room);
+  private readonly _seatMapService = inject(SeatMapService);
   private readonly _checkoutSummary = inject(CheckoutSummary);
   private readonly _sessionIdService = inject(SessionId);
 
@@ -41,23 +37,18 @@ export class SeatStep {
   async ngOnInit(): Promise<void> {
     this._showtimeId = this._route.snapshot.queryParamMap.get('showtime')!;
 
-    const userId = await this._sessionIdService.get();
+    if (!this._showtimeId) return;
 
-    this._checkoutSummary.setUserId(userId);
+    this._sessionId = await this._sessionIdService.get();
 
-    this._sessionId = userId;
+    this._checkoutSummary.setUserId(this._sessionId);
 
-    console.log('EL TOKEN DEL USUARIO ANONIMO O AUTENTICADO');
-    console.log(this._sessionId);
+    this._pricing = await this._seatMapService.getPricing();
 
-    // const occupiedSeats = await this._seatHoldRepository.getActive(this._showtimeId);
-    const occupiedSeats = await this._seatHolds.getListByShowtimeId(this._showtimeId);
-    const pricing = await this._seatHolds.getSeatTypePricing();
-
-    this._occupiedSeats = occupiedSeats.map((s) => s.seat_code);
-    this._pricing = pricing;
-
-    this._render();
+    this._seatMapService
+      .watchOccupiedSeats(this._showtimeId, this._sessionId)
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe((occupiedSeats) => this._applyOccupiedSeats(occupiedSeats));
   }
 
   async onSeatToggle(seat: any): Promise<void> {
@@ -85,7 +76,26 @@ export class SeatStep {
   }
 
   private async _selectSeat(seat: any): Promise<void> {
-    await this._seatHolds.hold(this._showtimeId, seat.code, this._sessionId);
+    try {
+      await this._seatMapService.holdSeat(this._showtimeId, seat.code, this._sessionId);
+    } catch (error) {
+      await this._refreshOccupiedSeats();
+
+      const taken =
+        error instanceof Error &&
+        (error.message === 'SEAT_TAKEN' ||
+          error.message.includes('duplicate key') ||
+          error.message.includes('unique constraint'));
+
+      this._messageService.add({
+        severity: 'error',
+        detail: taken
+          ? 'La butaca acaba de ser reservada por otro usuario.'
+          : 'No se pudo reservar la butaca. Intentá de nuevo.',
+      });
+
+      return;
+    }
 
     const price = this._pricing[seat.type] ?? 0;
 
@@ -102,10 +112,54 @@ export class SeatStep {
   }
 
   private async _deselectSeat(seat: any): Promise<void> {
-    await this._seatHolds.release(this._showtimeId, seat.code, this._sessionId);
+    try {
+      await this._seatMapService.releaseSeat(this._showtimeId, seat.code, this._sessionId);
+    } catch {
+      this._messageService.add({
+        severity: 'error',
+        detail: 'No se pudo liberar la butaca. Intentá de nuevo.',
+      });
+
+      return;
+    }
+
     this.selectedSeats.update((seats: any) => seats.filter((s: any) => s.code !== seat.code));
 
     this._checkoutSummary.setSeats(this.selectedSeats());
+
+    this._render();
+  }
+
+  private async _refreshOccupiedSeats(): Promise<void> {
+    try {
+      const occupiedSeats = await this._seatMapService.getOccupiedSeats(
+        this._showtimeId,
+        this._sessionId,
+      );
+
+      this._applyOccupiedSeats(occupiedSeats);
+    } catch {}
+  }
+
+  private _applyOccupiedSeats(occupiedSeats: string[]): void {
+    const noLongerAvailable = this.selectedSeats().filter((seat) =>
+      occupiedSeats.includes(seat.code),
+    );
+
+    if (noLongerAvailable.length) {
+      this.selectedSeats.update((seats) =>
+        seats.filter((seat) => !occupiedSeats.includes(seat.code)),
+      );
+
+      this._checkoutSummary.setSeats(this.selectedSeats());
+
+      this._messageService.add({
+        severity: 'error',
+        detail: 'Algunas butacas seleccionadas ya no están disponibles.',
+      });
+    }
+
+    this._occupiedSeats = occupiedSeats;
 
     this._render();
   }

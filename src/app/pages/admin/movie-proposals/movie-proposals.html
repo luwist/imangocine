@@ -1,0 +1,92 @@
+<p-toast position="bottom-center" />
+
+<div class="container__header">
+  <div>
+    <h1 class="container__title">Propuestas de películas</h1>
+    <p class="movie-proposals__subtitle">Revisá lo que tus clientes quieren ver en la cartelera.</p>
+  </div>
+  <span class="movie-proposals__count">{{ pendingCount() }} pendientes</span>
+</div>
+
+@if (error()) {
+  <div class="movie-proposals__error">{{ error() }}</div>
+}
+
+<p-table [value]="rows()" [paginator]="true" [rows]="10">
+  <ng-template #header>
+    <tr>
+      <th>Fecha</th>
+      <th>Cliente</th>
+      <th>Título</th>
+      <th>Descripción</th>
+      <th>Motivo</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-proposal>
+    <tr>
+      @if (loading()) {
+        <td><p-skeleton width="110px" height="14px" borderRadius="4px" /></td>
+        <td><p-skeleton width="120px" height="14px" borderRadius="4px" /></td>
+        <td><p-skeleton width="140px" height="14px" borderRadius="4px" /></td>
+        <td><p-skeleton width="220px" height="14px" borderRadius="4px" /></td>
+        <td><p-skeleton width="220px" height="14px" borderRadius="4px" /></td>
+        <td><p-skeleton width="90px" height="14px" borderRadius="4px" /></td>
+        <td><p-skeleton width="140px" height="14px" borderRadius="4px" /></td>
+      } @else {
+        <td class="movie-proposals__date">
+          {{ proposal.created_at | date: 'dd/MM/yyyy HH:mm' }}
+        </td>
+        <td class="movie-proposals__client">{{ proposerName(proposal) }}</td>
+        <td class="movie-proposals__title">{{ proposal.title }}</td>
+        <td class="movie-proposals__text">{{ proposal.description }}</td>
+        <td class="movie-proposals__text">{{ proposal.reason }}</td>
+        <td>
+          <span
+            class="movie-proposals__badge"
+            [class.movie-proposals__badge--pending]="proposal.status === 'pending'"
+            [class.movie-proposals__badge--accepted]="proposal.status === 'accepted'"
+            [class.movie-proposals__badge--rejected]="proposal.status === 'rejected'"
+          >
+            {{ statusLabel(proposal.status) }}
+          </span>
+        </td>
+        <td>
+          @if (proposal.status === 'pending') {
+            <div class="movie-proposals__actions">
+              <button
+                type="button"
+                pButton
+                class="movie-proposals__accept"
+                [disabled]="reviewingId() === proposal.id"
+                (click)="review(proposal, true)"
+              >
+                Aceptar
+              </button>
+              <button
+                type="button"
+                pButton
+                [text]="true"
+                class="movie-proposals__reject"
+                [disabled]="reviewingId() === proposal.id"
+                (click)="review(proposal, false)"
+              >
+                Rechazar
+              </button>
+            </div>
+          } @else {
+            <span class="movie-proposals__reviewed">Revisada</span>
+          }
+        </td>
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template #empty>
+    <tr>
+      <td colspan="7" class="movie-proposals__empty">Todavía no hay propuestas de películas.</td>
+    </tr>
+  </ng-template>
+</p-table>

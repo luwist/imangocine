@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { FoodMenu } from './food-menu';
+import { FoodMenuService } from './food-menu';
 
-describe('FoodMenu', () => {
-  let service: FoodMenu;
+describe('FoodMenuService', () => {
+  let service: FoodMenuService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(FoodMenu);
+    service = TestBed.inject(FoodMenuService);
   });
 
   it('should be created', () => {

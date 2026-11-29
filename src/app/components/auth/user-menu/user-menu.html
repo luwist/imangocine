@@ -43,6 +43,15 @@
       <i class="pi pi-star" aria-hidden="true"></i>
       Mis películas
     </button>
+    <button
+      type="button"
+      class="user-menu__logout"
+      routerLink="/propose-movie"
+      (click)="popover.hide()"
+    >
+      <i class="pi pi-film" aria-hidden="true"></i>
+      Proponer película
+    </button>
 
     @if (isAdmin()) {
       <hr class="user-menu__divider" />
@@ -62,20 +71,38 @@
       </button>
     } @else if (isEmployee()) {
       <hr class="user-menu__divider" />
-      <button
-        type="button"
-        class="user-menu__logout user-menu__admin"
-        [routerLink]="isEmployeeArea ? '/' : '/employee'"
-        (click)="popover.hide()"
-      >
-        <i
-          class="pi"
-          [class.pi-home]="isEmployeeArea"
-          [class.pi-qrcode]="!isEmployeeArea"
-          aria-hidden="true"
-        ></i>
-        {{ isEmployeeArea ? 'Volver a la app' : 'Panel de empleados' }}
-      </button>
+      @for (link of accessLinks(); track link.routerLink) {
+        <button
+          type="button"
+          class="user-menu__logout user-menu__admin"
+          [routerLink]="link.routerLink"
+          (click)="popover.hide()"
+        >
+          <i [class]="'pi ' + link.icon" aria-hidden="true"></i>
+          {{ link.label }}
+        </button>
+      } @empty {
+        <button
+          type="button"
+          class="user-menu__logout user-menu__admin"
+          [routerLink]="isEmployeeArea ? '/' : '/employee'"
+          (click)="popover.hide()"
+        >
+          <i
+            class="pi"
+            [class.pi-home]="isEmployeeArea"
+            [class.pi-qrcode]="!isEmployeeArea"
+            aria-hidden="true"
+          ></i>
+          {{ isEmployeeArea ? 'Volver a la app' : 'Panel de empleados' }}
+        </button>
+      }
+      @if (isEmployeeArea || isAdminArea) {
+        <button type="button" class="user-menu__logout" routerLink="/" (click)="popover.hide()">
+          <i class="pi pi-home" aria-hidden="true"></i>
+          Volver a la app
+        </button>
+      }
     }
 
     <button type="button" class="user-menu__logout" (click)="toggleRewards()">

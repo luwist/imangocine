@@ -1,0 +1,115 @@
+<div class="container__header">
+  <div>
+    <h1 class="container__title">Proponer una película</h1>
+    <p class="propose-movie__subtitle">
+      Contanos qué película te gustaría ver en nuestra cartelera.
+    </p>
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="propose-movie__hint">Cargando tus propuestas...</p>
+} @else if (!currentUser()) {
+  <div class="propose-movie__empty">
+    <p class="propose-movie__empty-title">Iniciá sesión para proponer películas</p>
+    <p class="propose-movie__empty-description">
+      Solo los clientes registrados pueden enviar propuestas.
+    </p>
+  </div>
+} @else {
+  @if (success()) {
+    <div class="propose-movie__notice propose-movie__notice--success">{{ success() }}</div>
+  }
+
+  @if (error()) {
+    <div class="propose-movie__notice propose-movie__notice--error">{{ error() }}</div>
+  }
+
+  @if (pending(); as proposal) {
+    <div class="propose-movie__pending">
+      <div>
+        <strong>Ya tenés una propuesta pendiente</strong>
+        <p>
+          «{{ proposal.title }}» está esperando nuestra revisión. Cuando la aceptemos o rechacemos
+          vas a poder enviar otra.
+        </p>
+      </div>
+      <span class="propose-movie__badge propose-movie__badge--pending">Pendiente</span>
+    </div>
+  } @else {
+    <form class="propose-movie__form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label class="field__label" for="proposal-title">Título de la película</label>
+        <input
+          id="proposal-title"
+          pInputText
+          placeholder="Ej: La película que quiero ver"
+          formControlName="title"
+        />
+        @if (form.controls.title.invalid && form.controls.title.touched) {
+          <p class="field__error">Ingresá el título de la película.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="proposal-description">Descripción</label>
+        <textarea
+          id="proposal-description"
+          pTextarea
+          [autoResize]="true"
+          placeholder="Contanos de qué trata..."
+          formControlName="descripcion"
+        ></textarea>
+        @if (form.controls.descripcion.invalid && form.controls.descripcion.touched) {
+          <p class="field__error">Ingresá una descripción.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="proposal-reason">
+          ¿Por qué te gustaría verla en el cine?
+        </label>
+        <textarea
+          id="proposal-reason"
+          pTextarea
+          [autoResize]="true"
+          placeholder="Tu motivo..."
+          formControlName="reason"
+        ></textarea>
+        @if (form.controls.reason.invalid && form.controls.reason.touched) {
+          <p class="field__error">Contanos por qué querés verla en el cine.</p>
+        }
+      </div>
+
+      <div class="propose-movie__actions">
+        <button type="submit" pButton [disabled]="submitting() || !canSubmit()">
+          {{ submitting() ? 'Enviando...' : 'Enviar propuesta' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (proposals().length) {
+    <section class="propose-movie__history">
+      <h2 class="propose-movie__history-title">Mis propuestas</h2>
+
+      @for (proposal of proposals(); track proposal.id) {
+        <article class="propose-movie__item">
+          <div class="propose-movie__item-main">
+            <strong>{{ proposal.title }}</strong>
+            <span>{{ proposal.descripcion }}</span>
+            <span class="propose-movie__item-reason">Motivo: {{ proposal.reason }}</span>
+          </div>
+          <span
+            class="propose-movie__badge"
+            [class.propose-movie__badge--pending]="proposal.status === 'pending'"
+            [class.propose-movie__badge--accepted]="proposal.status === 'accepted'"
+            [class.propose-movie__badge--rejected]="proposal.status === 'rejected'"
+          >
+            {{ statusLabel(proposal.status) }}
+          </span>
+        </article>
+      }
+    </section>
+  }
+}

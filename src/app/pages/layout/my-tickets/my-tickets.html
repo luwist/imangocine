@@ -3,6 +3,14 @@
     <h1 class="container__title">Mis entradas</h1>
   </div>
 
+  @if (cancelSuccess(); as message) {
+    <p class="my-tickets__notice my-tickets__notice--success">{{ message }}</p>
+  }
+
+  @if (cancelError(); as message) {
+    <p class="my-tickets__notice my-tickets__notice--error">{{ message }}</p>
+  }
+
   @if (loading()) {
     <p class="my-tickets__status">Cargando entradas...</p>
   } @else if (error()) {
@@ -64,10 +72,27 @@
             </dl>
           </div>
 
-          <a class="my-tickets__action" [routerLink]="['/orders', order.id, 'confirmation']">
-            Ver entrada
-            <i class="pi pi-arrow-right" aria-hidden="true"></i>
-          </a>
+          <div class="my-tickets__actions">
+            <a class="my-tickets__action" [routerLink]="['/orders', order.id, 'confirmation']">
+              Ver entrada
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </a>
+
+            @if (currentUserId() && canCancel(order)) {
+              <button
+                type="button"
+                class="my-tickets__cancel"
+                [disabled]="cancellingId() === order.id"
+                (click)="cancel(order)"
+              >
+                @if (cancellingId() === order.id) {
+                  Cancelando...
+                } @else {
+                  Cancelar y recibir {{ creditAmount(order) | currency: 'ARS' }} de crédito
+                }
+              </button>
+            }
+          </div>
         </article>
       }
     </div>

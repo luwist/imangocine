@@ -8,6 +8,8 @@ import { SelectModule } from '@openng/optimus-ui/select';
 import { InputNumberModule } from '@openng/optimus-ui/inputnumber';
 import { Product, ProductCategory, Storage } from '@app/services';
 import { ImageUploaderComponent } from '@app/components/ui';
+import { MessageService } from '@openng/optimus-ui/api';
+import { ToastModule } from '@openng/optimus-ui/toast';
 
 @Component({
   imports: [
@@ -19,7 +21,9 @@ import { ImageUploaderComponent } from '@app/components/ui';
     SelectModule,
     ImageUploaderComponent,
     InputNumberModule,
+    ToastModule,
   ],
+  providers: [MessageService],
   selector: 'app-create-product',
   styleUrl: './create-product.scss',
   templateUrl: './create-product.html',
@@ -28,6 +32,7 @@ export class CreateProduct {
   private _productCategoryService = inject(ProductCategory);
   private _productRepository = inject(Product);
   private _storageService = inject(Storage);
+  private readonly _messageService = inject(MessageService);
 
   categories = signal<any[]>([]);
 
@@ -69,9 +74,11 @@ export class CreateProduct {
   }
 
   async onCreate() {
-    try {
-      if (this.form.invalid) return this.form.markAllAsTouched();
+    if (this.form.invalid) return this.form.markAllAsTouched();
 
+    this.isLoading.set(true);
+
+    try {
       const data = this.form.getRawValue() as any;
 
       this.form.markAsPending();
@@ -86,11 +93,23 @@ export class CreateProduct {
         image: image,
       });
 
+      this._messageService.add({
+        severity: 'success',
+        summary: 'Producto creado',
+        detail: `${data.name} se creó correctamente.`,
+      });
+
       this.visible.set(false);
 
       this.form.reset();
-    } catch (error) {
-      console.log(error);
+    } catch {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo crear el producto. Intentá de nuevo.',
+      });
+    } finally {
+      this.isLoading.set(false);
     }
   }
 }

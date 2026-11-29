@@ -1,10 +1,16 @@
 import { computed, Service, signal } from '@angular/core';
+import { EPaymentMethod } from '@app/enums';
 
 @Service()
 export class CheckoutSummary {
   readonly maxFoodItems = 5;
 
-  private readonly _state = signal<any>({ seats: [], food: [] });
+  private readonly _state = signal<any>({
+    seats: [],
+    food: [],
+    creditAmount: 0,
+    paymentMethod: null,
+  });
 
   readonly state = this._state.asReadonly();
 
@@ -27,7 +33,16 @@ export class CheckoutSummary {
   readonly discountAmount = computed(() => this._state().discountAmount ?? 0);
   readonly couponId = computed(() => this._state().couponId ?? null);
   readonly couponName = computed(() => this._state().couponName ?? null);
-  readonly total = computed(() => Math.max(this.subtotal() - this.discountAmount(), 0));
+  readonly amountBeforeCredit = computed(() =>
+    Math.max(this.subtotal() - this.discountAmount(), 0),
+  );
+  readonly creditUsed = computed(() =>
+    Math.min(Math.max(Number(this._state().creditAmount ?? 0), 0), this.amountBeforeCredit()),
+  );
+  readonly total = computed(() => this.amountBeforeCredit() - this.creditUsed());
+  readonly paymentMethod = computed<EPaymentMethod | null>(
+    () => this._state().paymentMethod ?? null,
+  );
 
   get snapshot() {
     return this._state();
@@ -53,8 +68,16 @@ export class CheckoutSummary {
     this.patch({ couponId, discountAmount, couponName });
   }
 
+  setCreditAmount(amount: number): void {
+    this.patch({ creditAmount: Number.isFinite(amount) ? Math.max(amount, 0) : 0 });
+  }
+
+  setPaymentMethod(method: EPaymentMethod | null): void {
+    this.patch({ paymentMethod: method });
+  }
+
   reset(): void {
-    this._state.set({ seats: [], food: [] });
+    this._state.set({ seats: [], food: [], creditAmount: 0, paymentMethod: null });
   }
 
   addFoodItem(combo: any): boolean {

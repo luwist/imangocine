@@ -1,3 +1,5 @@
+<p-toast position="bottom-center" />
+
 <section class="payment-step">
   <h2 class="payment-step__title">Datos personales</h2>
 
@@ -50,7 +52,69 @@
         }
       }
     </div>
+
+    <fieldset class="payment-method">
+      <legend class="field__label">Método de pago</legend>
+
+      @for (method of paymentMethods; track method.value) {
+        <label class="payment-method__option">
+          <input
+            type="radio"
+            formControlName="paymentMethod"
+            [value]="method.value"
+            (change)="onPaymentMethodChange($event)"
+          />
+          <i [class]="method.icon" aria-hidden="true"></i>
+          <span>{{ method.label }}</span>
+        </label>
+      }
+
+      <p class="payment-method__hint">
+        El crédito se descuenta primero. El resto ({{ amountToPay() | currency: 'ARS' }}) se abona
+        con el método elegido.
+      </p>
+    </fieldset>
   </form>
+
+  @if (creditBalance() > 0) {
+    <div class="credit-payment">
+      <div class="credit-payment__header">
+        <label class="credit-payment__toggle">
+          <input type="checkbox" [checked]="useCredit()" (change)="onUseCreditChange($event)" />
+          <span>Usar crédito de mi cuenta</span>
+        </label>
+
+        <span class="credit-payment__balance">
+          Disponible: {{ creditBalance() | currency: 'ARS' }}
+        </span>
+      </div>
+
+      @if (useCredit()) {
+        <div class="credit-payment__amount">
+          <label class="field__label" for="creditAmount">
+            Monto a usar (máximo {{ maxCredit() | currency: 'ARS' }})
+          </label>
+          <input
+            id="creditAmount"
+            type="number"
+            min="0"
+            step="0.01"
+            pInputText
+            [max]="maxCredit()"
+            [value]="creditInput() ?? ''"
+            (input)="onCreditInput($event)"
+          />
+          <p class="credit-payment__hint">
+            El resto del total se abona con el método de pago elegido.
+          </p>
+        </div>
+      }
+
+      @if (creditError(); as error) {
+        <p class="field__error">{{ error }}</p>
+      }
+    </div>
+  }
 
   @if (showRegistrationBanner()) {
     <div class="registration-banner">

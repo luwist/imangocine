@@ -16,7 +16,15 @@
         </div>
         <div class="profile__points">
           <i class="pi pi-gift" aria-hidden="true"></i>
-          <span><strong>{{ points() }}</strong> puntos</span>
+          <span
+            ><strong>{{ points() }}</strong> puntos</span
+          >
+        </div>
+        <div class="profile__credit">
+          <i class="pi pi-wallet" aria-hidden="true"></i>
+          <span
+            ><strong>{{ creditBalance() | currency: 'ARS' }}</strong> de crédito</span
+          >
         </div>
       </div>
 
@@ -69,10 +77,41 @@
           <dd>{{ points() }}</dd>
         </div>
         <div class="profile__detail">
+          <dt>Saldo de crédito</dt>
+          <dd>{{ creditBalance() | currency: 'ARS' }}</dd>
+        </div>
+        <div class="profile__detail">
           <dt>Miembro desde</dt>
           <dd>{{ formatDate(currentUser.created_at) }}</dd>
         </div>
       </dl>
+
+      <h3 class="profile__section-title">Movimientos de crédito</h3>
+
+      @if (creditTransactions().length) {
+        <ul class="profile__transactions">
+          @for (transaction of creditTransactions(); track transaction.id) {
+            <li class="profile__transaction">
+              <div class="profile__transaction-info">
+                <span class="profile__transaction-type">
+                  {{ transaction.amount > 0 ? 'Crédito recibido' : 'Crédito utilizado' }}
+                </span>
+                <span class="profile__transaction-date">
+                  {{ formatDate(transaction.created_at) }}
+                </span>
+              </div>
+              <span
+                class="profile__transaction-amount"
+                [class.profile__transaction-amount--debit]="transaction.amount < 0"
+              >
+                {{ transaction.amount > 0 ? '+' : '' }}{{ transaction.amount | currency: 'ARS' }}
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="profile__no-transactions">Todavía no tenés movimientos de crédito.</p>
+      }
     </div>
   } @else {
     <div class="profile__empty">

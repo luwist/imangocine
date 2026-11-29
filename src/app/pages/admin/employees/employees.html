@@ -1,0 +1,479 @@
+<div class="container__header">
+  <div>
+    <h1 class="container__title">Empleados y roles</h1>
+    <p class="employees__subtitle">Administrá usuarios, roles y permisos del panel.</p>
+  </div>
+
+  @if (activeTab() === 'employees') {
+    <button type="button" pButton (click)="openCreate()">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M5 10H15"
+          stroke="white"
+          stroke-width="1.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M10 15V5"
+          stroke="white"
+          stroke-width="1.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+      Nuevo empleado
+    </button>
+  } @else {
+    <button type="button" pButton (click)="openRoleCreate()">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M5 10H15"
+          stroke="white"
+          stroke-width="1.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M10 15V5"
+          stroke="white"
+          stroke-width="1.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+      Nuevo rol
+    </button>
+  }
+</div>
+
+<div class="employees__tabs">
+  <button
+    type="button"
+    class="employees__tab"
+    [class.employees__tab--active]="activeTab() === 'employees'"
+    (click)="activeTab.set('employees')"
+  >
+    Empleados
+  </button>
+  <button
+    type="button"
+    class="employees__tab"
+    [class.employees__tab--active]="activeTab() === 'roles'"
+    (click)="activeTab.set('roles')"
+  >
+    Roles y permisos
+  </button>
+</div>
+
+@if (error()) {
+  <div class="employees__error">{{ error() }}</div>
+}
+
+@if (activeTab() === 'employees') {
+  <p-table [value]="rows()" [paginator]="!loading()" [rows]="10">
+    <ng-template #header>
+      <tr>
+        <th>Usuario</th>
+        <th>Correo</th>
+        <th>Rol asignado</th>
+        <th>Nacimiento</th>
+        <th>Vacaciones</th>
+        <th>Registro</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-employee>
+      <tr>
+        @if (loading()) {
+          <td>
+            <div class="employees__info">
+              <p-skeleton width="32px" height="32px" borderRadius="50%" />
+              <p-skeleton width="140px" height="14px" />
+            </div>
+          </td>
+          <td><p-skeleton width="160px" height="14px" /></td>
+          <td><p-skeleton width="160px" height="30px" borderRadius="6px" /></td>
+          <td><p-skeleton width="90px" height="14px" /></td>
+          <td><p-skeleton width="50px" height="14px" /></td>
+          <td><p-skeleton width="90px" height="14px" /></td>
+        } @else {
+          <td>
+            <div class="employees__info">
+              @if (employee.avatar) {
+                <img
+                  class="employees__avatar"
+                  [src]="employee.avatar"
+                  [alt]="employee.first_name"
+                />
+              } @else {
+                <span class="employees__avatar employees__avatar--placeholder">
+                  {{ initialOf(employee) }}
+                </span>
+              }
+
+              <span class="employees__name"
+                >{{ employee.first_name }} {{ employee.last_name }}</span
+              >
+            </div>
+          </td>
+          <td class="employees__email">{{ employee.email }}</td>
+          <td>
+            <p-select
+              [options]="roleOptions()"
+              optionLabel="name"
+              optionValue="id"
+              [ngModel]="employee.role_id ?? null"
+              (onChange)="onRoleChange($event, employee)"
+              [style]="{ width: '190px' }"
+              [overlayOptions]="roleSelectOverlayOptions"
+            >
+              <ng-template #dropdownicon>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M16.6004 7.4585L11.1671 12.8918C10.5254 13.5335 9.47541 13.5335 8.83374 12.8918L3.40039 7.4585"
+                    stroke="white"
+                    stroke-width="1.25"
+                    stroke-miterlimit="10"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </ng-template>
+            </p-select>
+          </td>
+          <td class="employees__muted">{{ formatDate(employee.birth_date) }}</td>
+          <td>{{ employee.vacation_days ?? 0 }}</td>
+          <td class="employees__muted">{{ formatDate(employee.created_at) }}</td>
+        }
+      </tr>
+    </ng-template>
+
+    <ng-template #empty>
+      <tr>
+        <td colspan="6" class="employees__empty">Todavía no hay empleados registrados.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+} @else {
+  <p class="employees__note">
+    Los permisos se aplican a todos los usuarios con ese rol. Los usuarios con rol
+    <strong>Admin</strong> siempre tienen acceso completo.
+  </p>
+
+  <p-table [value]="roles()" [paginator]="true" [rows]="10">
+    <ng-template #header>
+      <tr>
+        <th>Rol</th>
+        <th>Descripción</th>
+        <th>Permisos</th>
+        <th>Acciones</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-role>
+      <tr>
+        <td class="employees__name">{{ role.name }}</td>
+        <td class="employees__muted">{{ role.description || '—' }}</td>
+        <td>
+          <span class="employees__badge employees__badge--role">
+            {{ permissionCount(role.id) }} permisos
+          </span>
+        </td>
+        <td>
+          <div class="employees__actions">
+            <button type="button" pButton [text]="true" (click)="openRoleEdit(role)">Editar</button>
+            <button type="button" pButton [text]="true" (click)="deleteRole(role)">Eliminar</button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #empty>
+      <tr>
+        <td colspan="4" class="employees__empty">Todavía no hay roles configurados.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+}
+
+<p-drawer [(visible)]="visible" [closable]="false" position="right">
+  <ng-template #header>
+    <div class="drawer__header">
+      <span class="drawer__title">Nuevo empleado</span>
+
+      <p-button styleClass="p-button-icon-only" variant="text" [rounded]="true" (onClick)="close()">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M16.776 8.288 8.29 16.773c-.29.29-.77.29-1.06 0a.756.756 0 0 1 0-1.06l8.485-8.486c.29-.29.77-.29 1.06 0s.29.77 0 1.06"
+            fill="#fff"
+          />
+          <path
+            d="M16.776 16.773a.756.756 0 0 1-1.061 0L7.23 8.288a.755.755 0 0 1 0-1.061c.29-.29.77-.29 1.06 0l8.486 8.485c.29.29.29.771 0 1.06"
+            fill="#fff"
+          />
+        </svg>
+      </p-button>
+    </div>
+  </ng-template>
+
+  <form class="fields" [formGroup]="form">
+    <h3 class="drawer__section-title">Personalizá el avatar</h3>
+
+    <app-avatar-uploader (fileSelected)="onFileSelected($event)" />
+
+    @if (
+      getFormControl('avatar')?.invalid &&
+      (getFormControl('avatar')?.touched || getFormControl('avatar')?.dirty)
+    ) {
+      <p class="field__error">Subí una imagen para el empleado.</p>
+    }
+
+    <h3 class="drawer__section-title">Información personal</h3>
+
+    <div class="fields__row">
+      <div class="field">
+        <label class="field__label">Nombre</label>
+        <input pInputText placeholder="Nombre" formControlName="firstName" />
+
+        @if (
+          getFormControl('firstName')?.invalid &&
+          (getFormControl('firstName')?.touched || getFormControl('firstName')?.dirty)
+        ) {
+          <p class="field__error">El campo es obligatorio.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label">Apellido</label>
+        <input pInputText placeholder="Apellido" formControlName="lastName" />
+
+        @if (
+          getFormControl('lastName')?.invalid &&
+          (getFormControl('lastName')?.touched || getFormControl('lastName')?.dirty)
+        ) {
+          <p class="field__error">El campo es obligatorio.</p>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label">Fecha de nacimiento</label>
+      <input
+        pInputText
+        formControlName="birthDate"
+        pInputMask="99/99/9999"
+        placeholder="dd/mm/yyyy"
+      />
+
+      @if (
+        getFormControl('birthDate')?.invalid &&
+        (getFormControl('birthDate')?.touched || getFormControl('birthDate')?.dirty)
+      ) {
+        @if (getFormControl('birthDate')?.hasError('required')) {
+          <p class="field__error">El campo es obligatorio.</p>
+        }
+        @if (getFormControl('birthDate')?.hasError('invalidDate')) {
+          <p class="field__error">Ingresá una fecha válida.</p>
+        }
+        @if (getFormControl('birthDate')?.hasError('futureDate')) {
+          <p class="field__error">La fecha no puede ser futura.</p>
+        }
+      }
+    </div>
+
+    <div class="fields__row">
+      <div class="field">
+        <label class="field__label">Tipo de sangre</label>
+        <p-select [options]="bloodTypes" placeholder="Tipo de sangre" formControlName="bloodType" />
+      </div>
+
+      <div class="field">
+        <label class="field__label">Color de ojos</label>
+        <p-select
+          [options]="eyeColors()"
+          optionLabel="name"
+          placeholder="Color de ojos"
+          formControlName="eyeColor"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label">Días de vacaciones</label>
+      <input type="number" pInputText placeholder="0" formControlName="vacationDays" />
+    </div>
+
+    <h3 class="drawer__section-title">Mi cuenta</h3>
+
+    <div class="fields__row">
+      <div class="field">
+        <label class="field__label">Correo electrónico</label>
+        <input type="email" pInputText placeholder="Correo electrónico" formControlName="email" />
+
+        @if (
+          getFormControl('email')?.invalid &&
+          (getFormControl('email')?.touched || getFormControl('email')?.dirty)
+        ) {
+          @if (getFormControl('email')?.hasError('required')) {
+            <p class="field__error">El campo es obligatorio.</p>
+          }
+          @if (getFormControl('email')?.hasError('email')) {
+            <p class="field__error">Ingresá un correo electrónico válido.</p>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label">Contraseña</label>
+        <input type="password" pInputText placeholder="Contraseña" formControlName="password" />
+
+        @if (
+          getFormControl('password')?.invalid &&
+          (getFormControl('password')?.touched || getFormControl('password')?.dirty)
+        ) {
+          <p class="field__error">El campo es obligatorio.</p>
+        }
+      </div>
+    </div>
+
+    @if (formError()) {
+      <p class="field__error">{{ formError() }}</p>
+    }
+  </form>
+
+  <ng-template #footer>
+    <div class="drawer__footer">
+      <button type="button" pButton [text]="true" class="drawer__button" (click)="close()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        pButton
+        class="drawer__button"
+        (click)="onSubmit()"
+        [disabled]="saving()"
+      >
+        {{ saving() ? 'Creando...' : 'Crear empleado' }}
+      </button>
+    </div>
+  </ng-template>
+</p-drawer>
+
+<p-drawer [(visible)]="roleDrawerVisible" [closable]="false" position="right">
+  <ng-template #header>
+    <div class="drawer__header">
+      <span class="drawer__title">
+        {{ getRoleFormControl('id')?.value ? 'Editar rol' : 'Nuevo rol' }}
+      </span>
+
+      <p-button
+        styleClass="p-button-icon-only"
+        variant="text"
+        [rounded]="true"
+        (onClick)="closeRoleDrawer()"
+      >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M16.776 8.288 8.29 16.773c-.29.29-.77.29-1.06 0a.756.756 0 0 1 0-1.06l8.485-8.486c.29-.29.77-.29 1.06 0s.29.77 0 1.06"
+            fill="#fff"
+          />
+          <path
+            d="M16.776 16.773a.756.756 0 0 1-1.061 0L7.23 8.288a.755.755 0 0 1 0-1.061c.29-.29.77-.29 1.06 0l8.486 8.485c.29.29.29.771 0 1.06"
+            fill="#fff"
+          />
+        </svg>
+      </p-button>
+    </div>
+  </ng-template>
+
+  <form class="fields" [formGroup]="roleForm">
+    <div class="field">
+      <label class="field__label">Nombre del rol</label>
+      <input pInputText placeholder="Ej.: Solo reportes" formControlName="name" />
+
+      @if (getRoleFormControl('name')?.invalid && getRoleFormControl('name')?.touched) {
+        <p class="field__error">El nombre del rol es obligatorio.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label">Descripción</label>
+      <input pInputText placeholder="Descripción opcional" formControlName="description" />
+    </div>
+
+    <h3 class="drawer__section-title">Permisos del administrador</h3>
+
+    <div class="employees__permissions">
+      @for (section of adminSections; track section.value) {
+        <label class="employees__permission">
+          <input
+            type="checkbox"
+            [checked]="isSectionSelected(section.value)"
+            (change)="toggleSection(section.value, $any($event.target).checked)"
+          />
+          <span>{{ section.label }}</span>
+        </label>
+      }
+    </div>
+
+    @if (roleError()) {
+      <p class="field__error">{{ roleError() }}</p>
+    }
+  </form>
+
+  <ng-template #footer>
+    <div class="drawer__footer">
+      <button
+        type="button"
+        pButton
+        [text]="true"
+        class="drawer__button"
+        (click)="closeRoleDrawer()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        pButton
+        class="drawer__button"
+        (click)="onRoleSubmit()"
+        [disabled]="roleSaving()"
+      >
+        {{ roleSaving() ? 'Guardando...' : 'Guardar rol' }}
+      </button>
+    </div>
+  </ng-template>
+</p-drawer>

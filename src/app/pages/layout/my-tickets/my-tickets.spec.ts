@@ -18,4 +18,8 @@ describe('MyTickets', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('calcula el crédito a devolver sumando el total pagado y el crédito usado', () => {
+    expect(component.creditAmount({ total: 80, credit_used: 20 })).toBe(100);
+  });
 });

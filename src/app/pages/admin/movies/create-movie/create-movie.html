@@ -4,6 +4,16 @@
   <h1 class="container__title">Nueva Película</h1>
 </div>
 
+@if (proposal(); as proposal) {
+  <div class="proposal-notice">
+    <strong>Propuesta aceptada</strong>
+    <span>Completamos el título y la sinopsis con los datos enviados por el cliente.</span>
+    @if (proposal.reason) {
+      <span class="proposal-notice__reason">Motivo: {{ proposal.reason }}</span>
+    }
+  </div>
+}
+
 <form [formGroup]="form">
   <div class="content">
     <div class="left">

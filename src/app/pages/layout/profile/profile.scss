@@ -84,6 +84,22 @@
     }
   }
 
+  &__credit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid #252527;
+    border-radius: 12px;
+    background-color: #141414;
+    font-size: 14px;
+    white-space: nowrap;
+
+    i {
+      color: #22c55e;
+    }
+  }
+
   &__divider {
     width: 100%;
     border: 0;
@@ -134,6 +150,59 @@
     flex-shrink: 0;
   }
 
+  &__transactions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__transaction {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    border: 1px solid #252527;
+    border-radius: 12px;
+    background-color: #141414;
+  }
+
+  &__transaction-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__transaction-type {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &__transaction-date {
+    color: #888888;
+    font-size: 12px;
+  }
+
+  &__transaction-amount {
+    color: #86efac;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &--debit {
+      color: #fe8b9d;
+    }
+  }
+
+  &__no-transactions {
+    margin: 0;
+    color: #888888;
+    font-size: 14px;
+  }
+
   &__empty {
     display: flex;
     flex-direction: column;
@@ -165,7 +234,8 @@
       flex-wrap: wrap;
     }
 
-    &__points {
+    &__points,
+    &__credit {
       margin-left: 0;
     }
 

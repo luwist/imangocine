@@ -64,6 +64,19 @@ export class Room {
     if (error) throw error;
   }
 
+  async releaseSeats(showtimeId: string, seatCodes: string[], sessionId: string) {
+    if (!seatCodes.length) return;
+
+    const { error } = await this._db.client
+      .from('seat_holds')
+      .delete()
+      .eq('showtime_id', showtimeId)
+      .eq('session_id', sessionId)
+      .in('seat_code', seatCodes);
+
+    if (error) throw error;
+  }
+
   async getSeatTypePricing() {
     const { data, error } = await this._db.client
       .from('seat_type_pricing')

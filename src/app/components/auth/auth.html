@@ -204,7 +204,7 @@
             @if (
               getRegisterFormControl('birthDate')?.invalid &&
               (getRegisterFormControl('birthDate')?.touched ||
-                getRegisterFormControl('required')?.dirty)
+                getRegisterFormControl('birthDate')?.dirty)
             ) {
               @if (getRegisterFormControl('birthDate')?.hasError('required')) {
                 <p class="field__error">El campo es obligatorio.</p>

@@ -1,3 +1,5 @@
+<p-toast position="bottom-center" />
+
 <div class="container__header">
   <h1 class="container__title">Productos</h1>
 
@@ -37,9 +39,37 @@
         <td>
           {{ product.product_categories.name }}
         </td>
-        <td>${{ product.price | number: '1.2-2' }}</td>
         <td>
-          <p-toggleswitch [ngModel]="product.is_available" (onChange)="onChange($event, product)" />
+          @if (editingPriceId() === product.id) {
+            <div class="product__price-edit">
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                [value]="priceDrafts()[product.id]"
+                (input)="onPriceInput($event, product.id)"
+              />
+              <button type="button" class="text-action" (click)="savePrice(product)">
+                Guardar
+              </button>
+              <button type="button" class="text-action" (click)="cancelPriceEdit()">
+                Cancelar
+              </button>
+            </div>
+          } @else {
+            <div class="product__price">
+              <span>${{ product.price | number: '1.2-2' }}</span>
+              <button type="button" class="text-action" (click)="startPriceEdit(product)">
+                Editar
+              </button>
+            </div>
+          }
+        </td>
+        <td>
+          <p-toggleswitch
+            [(ngModel)]="product.is_available"
+            (onChange)="onChange($event, product)"
+          />
         </td>
       }
     </tr>

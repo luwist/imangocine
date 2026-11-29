@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MinuteToHoursPipe } from '@app/pipes';
+import { PushNotificationService } from '@app/services';
 import { ButtonModule } from '@openng/optimus-ui/button';
 
 export interface HeroMovie {
@@ -58,5 +59,15 @@ export class Hero {
 
   ageLabel(value: number): string {
     return AGE_LABELS[value] ?? '';
+  }
+
+  private readonly pushNotifications = inject(PushNotificationService);
+
+  async enableNotifications(): Promise<void> {
+    try {
+      await this.pushNotifications.enable();
+    } catch (error) {
+      console.error('Failed to enable notifications', error);
+    }
   }
 }

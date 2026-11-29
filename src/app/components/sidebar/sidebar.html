@@ -9,7 +9,7 @@
   </div>
 
   <nav class="sidebar__nav">
-    @for (menu of menuItems; track $index) {
+    @for (menu of visibleMenuItems(); track $index) {
       <div class="sidebar__section">
         @if (menu.label) {
           <h3 class="sidebar__section-title">{{ menu.label }}</h3>

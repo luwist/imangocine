@@ -1,13 +1,13 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService, EyeColor, Supabase } from '@app/services';
+import { Access, AuthService, EyeColor, Supabase } from '@app/services';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { InputMaskModule } from '@openng/optimus-ui/inputmask';
-import { dateValidator } from '@app/validators';
+import { birthDateValidator } from '@app/validators';
 import { ToastModule } from '@openng/optimus-ui/toast';
 import { MessageService } from '@openng/optimus-ui/api';
 import { AvatarUploader } from '../ui';
@@ -36,6 +36,7 @@ export class Auth implements OnInit {
   private _supabaseService = inject(Supabase);
   private _eyeColorService = inject(EyeColor);
   private _authService = inject(AuthService);
+  private _access = inject(Access);
   private _destroyRef = inject(DestroyRef);
   private _messageService = inject(MessageService);
 
@@ -56,7 +57,7 @@ export class Auth implements OnInit {
   registerForm = new FormGroup({
     firstName: new FormControl('', Validators.required),
     lastName: new FormControl('', Validators.required),
-    birthDate: new FormControl('', [Validators.required, dateValidator]),
+    birthDate: new FormControl('', [Validators.required, birthDateValidator]),
     bloodType: new FormControl('', Validators.required),
     eyeColor: new FormControl('', Validators.required),
     vacationDays: new FormControl(0, [Validators.required, Validators.min(0), Validators.max(45)]),
@@ -150,17 +151,15 @@ export class Auth implements OnInit {
 
       this.isLoginLoading.set(true);
 
-      const user = await this._authService.login({
+      await this._authService.login({
         email: data.email,
         password: data.password,
       });
 
-      const role = user.user_metadata['role'] ?? user.app_metadata?.['role'];
+      const destination = await this._access.getLandingRoute();
 
-      if (role === EUserRole.Admin) {
-        await this._router.navigateByUrl('/admin');
-      } else if (role === EUserRole.Employee) {
-        await this._router.navigateByUrl('/employee');
+      if (destination !== '/') {
+        await this._router.navigateByUrl(destination);
       }
 
       this.close();

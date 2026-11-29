@@ -1,0 +1,137 @@
+.drawer__section-title {
+  width: 100%;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.employees__subtitle {
+  margin: 6px 0 0;
+  color: #888888;
+  font-size: 13px;
+}
+
+.employees__tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #2a2a2e;
+}
+
+.employees__tab {
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #888888;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &--active {
+    border-bottom-color: #1d51fe;
+    color: #ffffff;
+  }
+}
+
+.employees__note {
+  margin-bottom: 20px;
+  color: #888888;
+  font-size: 13px;
+}
+
+.employees__actions {
+  display: flex;
+  gap: 4px;
+}
+
+.employees__badge--role {
+  background-color: rgba(29, 81, 254, 0.16);
+  color: #9db4ff;
+}
+
+.employees__permissions {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #2a2a2e;
+  border-radius: 8px;
+}
+
+.employees__permission {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d4d4d8;
+  font-size: 14px;
+  cursor: pointer;
+
+  input {
+    width: 16px;
+    height: 16px;
+    accent-color: #1d51fe;
+    cursor: pointer;
+  }
+}
+
+.employees__error {
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  border: 1px solid #fe1d3b;
+  border-radius: 8px;
+  background-color: rgba(254, 29, 59, 0.08);
+  color: #ff8095;
+  font-size: 14px;
+}
+
+.employees__info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.employees__avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+
+  &--placeholder {
+    display: grid;
+    place-items: center;
+    background-color: #2a2a2e;
+    color: #d4d4d8;
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+
+.employees__name {
+  font-weight: 600;
+}
+
+.employees__email,
+.employees__muted {
+  color: #888888;
+  font-size: 13px;
+}
+
+.employees__empty {
+  padding: 24px 0;
+  color: #888888;
+  font-size: 14px;
+  text-align: center;
+}
+
+.employees__badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 50px;
+  background-color: rgba(255, 159, 67, 0.16);
+  color: #ffc48a;
+  font-size: 12px;
+  font-weight: 600;
+}

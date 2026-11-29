@@ -223,13 +223,13 @@ erDiagram
         timestamptz created_at
     }
 
-    ACTIVITY_LOG {
+    ACTIVITY_LOGS {
         uuid id PK
-        uuid user_id FK
+        uuid actor_id FK
+        text actor_name
         text action
-        text entity_type
-        text entity_id
-        jsonb details
+        text description
+        jsonb metadata
         timestamptz created_at
     }
 
@@ -281,7 +281,7 @@ erDiagram
     PROFILES ||--o{ MOVIE_ALERTS : subscribes
     MOVIES ||--o{ MOVIE_ALERTS : "alerted for"
 
-    PROFILES ||--o{ ACTIVITY_LOG : performs
+    PROFILES ||--o{ ACTIVITY_LOGS : performs
 ```
 
 ## Capturas de pantalla

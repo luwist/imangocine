@@ -1,3 +1,5 @@
+<p-toast position="bottom-center" />
+
 <div class="container__header">
   <h1 class="container__title">Combos</h1>
 
@@ -71,7 +73,7 @@
         <td>{{ combo.combo_items.length }} Productos</td>
         <td>${{ getTotalPrice(combo.combo_items) | number: '1.2-2' }}</td>
         <td>
-          <p-toggleswitch [ngModel]="combo.is_available" (onChange)="onChange($event, combo)" />
+          <p-toggleswitch [(ngModel)]="combo.is_available" (onChange)="onChange($event, combo)" />
         </td>
       }
     </tr>

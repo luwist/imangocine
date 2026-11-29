@@ -26,6 +26,11 @@ export const routes: Routes = [
         loadComponent: () => import('./my-movies/my-movies').then((m) => m.MyMovies),
       },
       {
+        path: 'propose-movie',
+        title: 'Proponer película',
+        loadComponent: () => import('./propose-movie/propose-movie').then((m) => m.ProposeMovie),
+      },
+      {
         path: 'movie/:slug',
         title: 'Movie Detail',
         loadComponent: () => import('./movie-detail/movie-detail').then((m) => m.MovieDetail),

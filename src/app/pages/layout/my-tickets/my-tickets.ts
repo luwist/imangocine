@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatCurrency } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService, Order, Supabase } from '@app/services';
@@ -20,6 +20,10 @@ export class MyTickets {
   qrs = signal<Record<string, string>>({});
   loading = signal(true);
   error = signal(false);
+  currentUserId = signal<string | null>(null);
+  cancellingId = signal<string | null>(null);
+  cancelError = signal<string | null>(null);
+  cancelSuccess = signal<string | null>(null);
 
   async ngOnInit(): Promise<void> {
     await this._loadOrders();
@@ -28,6 +32,7 @@ export class MyTickets {
       if (event === 'SIGNED_OUT' || !session || session.user.is_anonymous) {
         this.orders.set([]);
         this.qrs.set({});
+        this.currentUserId.set(null);
         this.loading.set(false);
 
         return;
@@ -60,12 +65,64 @@ export class MyTickets {
     }
   }
 
+  canCancel(order: any): boolean {
+    return this._orderService.canCancel(order);
+  }
+
+  creditAmount(order: any): number {
+    return Math.round((Number(order?.total ?? 0) + Number(order?.credit_used ?? 0)) * 100) / 100;
+  }
+
+  async cancel(order: any): Promise<void> {
+    this.cancelError.set(null);
+    this.cancelSuccess.set(null);
+
+    if (!this.currentUserId()) {
+      this.cancelError.set('Iniciá sesión para cancelar una compra.');
+
+      return;
+    }
+
+    const blocker = this._orderService.cancellationBlocker(order);
+
+    if (blocker) {
+      this.cancelError.set(blocker);
+
+      return;
+    }
+
+    this.cancellingId.set(order.id);
+
+    try {
+      console.log('CANCELAR EL BOLETO');
+      const result = await this._orderService.cancel(order.id);
+
+      await this._loadOrders();
+
+      this.cancelSuccess.set(
+        `Compra cancelada. Acreditamos ${this._formatCurrency(result.credit)} a tu cuenta.`,
+      );
+    } catch (error) {
+      this.cancelError.set(
+        error instanceof Error ? error.message : 'No se pudo cancelar la compra.',
+      );
+    } finally {
+      this.cancellingId.set(null);
+    }
+  }
+
+  private _formatCurrency(value: number): string {
+    return formatCurrency(value, 'es-AR', '$', 'ARS');
+  }
+
   private async _loadOrders(): Promise<void> {
     this.loading.set(true);
     this.error.set(false);
 
     try {
       const user = await this._authService.getCurrentProfile();
+
+      this.currentUserId.set(user?.id ?? null);
 
       if (!user?.id) {
         this.orders.set([]);

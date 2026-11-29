@@ -1,0 +1,111 @@
+<section class="timeline">
+  @if (loading()) {
+    <div class="timeline__loading" aria-label="Cargando funciones">
+      @for (row of skeletonRows; track row) {
+        <div class="timeline__loading-row">
+          <p-skeleton width="52px" height="14px" />
+          <p-skeleton width="260px" height="58px" borderRadius="12px" />
+        </div>
+      }
+    </div>
+  } @else if (days().length) {
+    @for (day of days(); track day.key) {
+      <section class="timeline__day">
+        <header class="timeline__day-header">
+          <h2 class="timeline__day-label">
+            {{ day.label }}
+            @if (day.relativeLabel) {
+              <span class="timeline__day-chip">{{ day.relativeLabel }}</span>
+            }
+          </h2>
+          <span class="timeline__day-count">{{ day.showtimes.length }} funciones</span>
+        </header>
+
+        <div class="timeline__entries">
+          @for (showtime of day.showtimes; track showtime.id) {
+            <article class="timeline__entry">
+              <time class="timeline__time" [attr.datetime]="showtime.starts_at">
+                {{ timeOf(showtime.starts_at) }}
+              </time>
+
+              <div class="timeline__track" aria-hidden="true">
+                <span
+                  class="timeline__dot"
+                  [class.timeline__dot--inactive]="!showtime.is_active"
+                ></span>
+              </div>
+
+              <div class="timeline__card" tabindex="0">
+                <img
+                  class="timeline__poster"
+                  [src]="showtime.movie?.poster"
+                  [alt]="showtime.movie?.title ?? 'Película'"
+                />
+
+                <div class="timeline__card-info">
+                  <span class="timeline__title">{{ showtime.movie?.title ?? 'Película' }}</span>
+                  <span class="timeline__subtitle">
+                    {{ showtime.room?.name ?? 'Sala' }} · {{ formatOf(showtime) }} ·
+                    {{ languageLabel(showtime.language) }}
+                  </span>
+                </div>
+
+                @if (!showtime.is_active) {
+                  <span class="timeline__status">Inactiva</span>
+                }
+
+                <div class="timeline__popover" role="tooltip">
+                  <div class="timeline__popover-head">
+                    <img
+                      [src]="showtime.movie?.poster"
+                      [alt]="showtime.movie?.title ?? 'Película'"
+                    />
+                    <div>
+                      <strong>{{ showtime.movie?.title ?? 'Película' }}</strong>
+                      <span>
+                        {{ timeOf(showtime.starts_at) }}
+                        @if (showtime.ends_at) {
+                          — {{ timeOf(showtime.ends_at) }}
+                        }
+                      </span>
+                    </div>
+                  </div>
+
+                  <dl class="timeline__details">
+                    <div>
+                      <dt>Sala</dt>
+                      <dd>{{ showtime.room?.name ?? '—' }}</dd>
+                    </div>
+                    <div>
+                      <dt>Formato</dt>
+                      <dd>{{ formatOf(showtime) }}</dd>
+                    </div>
+                    <div>
+                      <dt>Idioma</dt>
+                      <dd>{{ languageLabel(showtime.language) }}</dd>
+                    </div>
+                    <div>
+                      <dt>Duración</dt>
+                      <dd>{{ showtime.movie?.duration | minuteToHours }}</dd>
+                    </div>
+                    <div>
+                      <dt>Estado</dt>
+                      <dd>{{ showtime.is_active ? 'Activa' : 'Inactiva' }}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="timeline__empty">
+      <p class="timeline__empty-title">No hay funciones cargadas</p>
+      <p class="timeline__empty-description">
+        Creá una función con el botón “Nueva función” para verla en el timeline.
+      </p>
+    </div>
+  }
+</section>
