@@ -28,6 +28,12 @@ export const ACCESS_LINKS: AccessLink[] = [
     routerLink: '/admin/showtimes',
   },
   {
+    section: 'waitlists',
+    label: 'Listas de espera',
+    icon: 'pi-users',
+    routerLink: '/admin/waitlists',
+  },
+  {
     section: 'proposals',
     label: 'Propuestas de películas',
     icon: 'pi-lightbulb',

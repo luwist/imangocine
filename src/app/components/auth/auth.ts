@@ -11,6 +11,7 @@ import { birthDateValidator } from '@app/validators';
 import { ToastModule } from '@openng/optimus-ui/toast';
 import { MessageService } from '@openng/optimus-ui/api';
 import { AvatarUploader } from '../ui';
+import { Notifications } from '../notifications/notifications';
 import { EUserRole } from '@app/enums';
 import { UserMenu } from './user-menu/user-menu';
 
@@ -24,6 +25,7 @@ import { UserMenu } from './user-menu/user-menu';
     InputMaskModule,
     AvatarUploader,
     UserMenu,
+    Notifications,
     ToastModule,
   ],
   providers: [MessageService],

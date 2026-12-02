@@ -83,8 +83,6 @@ export class Home implements OnInit {
       const movies = await this._movieService.getMovies();
       const topMovies = await this._movieService.getTopSelling();
 
-      console.log(movies);
-
       this.topMovies.set(topMovies);
       this.movies.set(movies);
     } finally {

@@ -1,8 +1,8 @@
 @if (currentUser()) {
-  <app-user-menu [user]="currentUser()" />
-  <!-- <div class="avatar">
-    <img [src]="currentUser().user_metadata['avatar']" class="avatar__image" />
-  </div> -->
+  <div class="auth__actions">
+    <app-notifications [user]="currentUser()" />
+    <app-user-menu [user]="currentUser()" />
+  </div>
 } @else {
   <button (click)="openDrawer()" class="avatar">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -28,6 +28,7 @@
   [(visible)]="visible"
   styleClass="drawer"
   position="right"
+  appendTo="body"
   [showCloseIcon]="false"
   (onHide)="onHide()"
 >

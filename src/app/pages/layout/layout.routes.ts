@@ -21,6 +21,11 @@ export const routes: Routes = [
         loadComponent: () => import('./my-tickets/my-tickets').then((m) => m.MyTickets),
       },
       {
+        path: 'relocate',
+        title: 'Reubicar compra',
+        loadComponent: () => import('./relocate/relocate').then((m) => m.Relocate),
+      },
+      {
         path: 'my-movies',
         title: 'Mis películas',
         loadComponent: () => import('./my-movies/my-movies').then((m) => m.MyMovies),

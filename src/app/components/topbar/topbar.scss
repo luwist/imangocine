@@ -16,10 +16,16 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 }
 

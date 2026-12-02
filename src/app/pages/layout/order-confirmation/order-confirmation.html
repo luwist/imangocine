@@ -1,5 +1,90 @@
-<section class="order-confirmation">
-  <h1 class="order-confirmation__title">¡Listo! Tu orden ha sido confirmada</h1>
+<section class="confirmation">
+  <div class="confirmation__glow" aria-hidden="true"></div>
 
-  <app-ticket-card [order]="order()" />
+  <div class="confirmation__inner">
+    @if (loading()) {
+      <div class="confirmation__loading">
+        <p-skeleton width="72px" height="72px" borderRadius="50%" />
+        <p-skeleton width="180px" height="18px" borderRadius="50px" />
+        <p-skeleton width="min(70vw, 420px)" height="52px" borderRadius="14px" />
+        <p-skeleton width="min(60vw, 360px)" height="20px" borderRadius="8px" />
+        <p-skeleton width="100%" height="320px" borderRadius="20px" />
+      </div>
+    } @else if (order(); as currentOrder) {
+      <header class="confirmation__header">
+        <span class="confirmation__check" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+        </span>
+
+        <span class="confirmation__eyebrow">Compra confirmada</span>
+        <h1 class="confirmation__title">¡Ya tenés tus entradas!</h1>
+        <p class="confirmation__description">
+          Guardá el código QR o descargá el comprobante. Presentalo al ingresar a la sala.
+        </p>
+
+        <div class="confirmation__code">
+          <span>Código de orden</span>
+          <strong>{{ currentOrder.code }}</strong>
+        </div>
+      </header>
+
+      <div class="confirmation__summary">
+        <img
+          class="confirmation__poster"
+          [src]="currentOrder.showtimes?.movies?.poster"
+          [alt]="currentOrder.showtimes?.movies?.title"
+        />
+
+        <div class="confirmation__summary-movie">
+          <span class="confirmation__summary-label">Película</span>
+          <h2>{{ currentOrder.showtimes?.movies?.title }}</h2>
+          <p>
+            {{ currentOrder.showtimes?.starts_at | date: "d 'de' MMMM 'de' yyyy" }} ·
+            {{ currentOrder.showtimes?.starts_at | date: 'HH:mm' }} ·
+            {{ currentOrder.showtimes?.rooms?.name }}
+          </p>
+        </div>
+
+        <div class="confirmation__summary-stat">
+          <span class="confirmation__summary-label">Entradas</span>
+          <strong>{{ ticketCount() }}</strong>
+        </div>
+
+        <div class="confirmation__summary-stat">
+          <span class="confirmation__summary-label">Total pagado</span>
+          <strong>{{ total() | currency: 'ARS' : 'symbol' : '1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <app-ticket-card [order]="currentOrder" />
+
+      <div class="confirmation__actions">
+        <a class="confirmation__primary" routerLink="/my-tickets">
+          Ver mis entradas
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+        <a class="confirmation__secondary" routerLink="/">Volver al inicio</a>
+      </div>
+
+      <p class="confirmation__hint">
+        También podés encontrar esta compra en <strong>Mis entradas</strong> cuando la necesites.
+      </p>
+    } @else {
+      <div class="confirmation__missing">
+        <span class="confirmation__missing-icon" aria-hidden="true">?</span>
+        <h1>No encontramos esa orden</h1>
+        <p>Puede que el enlace esté desactualizado o que la compra ya no esté disponible.</p>
+        <a class="confirmation__primary" routerLink="/">
+          Volver al inicio
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+    }
+  </div>
 </section>

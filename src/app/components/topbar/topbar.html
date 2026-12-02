@@ -6,6 +6,9 @@
   </div>
 
   @if (currentUser()) {
-    <app-user-menu [user]="currentUser()" />
+    <div class="topbar__actions">
+      <app-notifications [user]="currentUser()" />
+      <app-user-menu [user]="currentUser()" />
+    </div>
   }
 </header>

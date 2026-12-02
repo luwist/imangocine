@@ -173,6 +173,17 @@
     white-space: nowrap;
   }
 
+  &__waitlist {
+    width: fit-content;
+    padding: 3px 8px;
+    border-radius: 50px;
+    background-color: rgba(245, 158, 11, 0.14);
+    color: #fbbf24;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
   &__status {
     margin-left: auto;
     padding: 4px 8px;
@@ -181,6 +192,43 @@
     color: #a1a1aa;
     font-size: 11px;
     white-space: nowrap;
+
+    &--cancelled {
+      background-color: rgba(229, 57, 53, 0.16);
+      color: #ff9b95;
+    }
+
+    &--ended {
+      background-color: rgba(107, 114, 128, 0.16);
+      color: #8a8a8a;
+    }
+
+    &--live {
+      background-color: rgba(29, 81, 254, 0.16);
+      color: #8fb0ff;
+    }
+  }
+
+  &__cancel {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border: 1px solid rgba(229, 57, 53, 0.5);
+    border-radius: 8px;
+    background: transparent;
+    color: #ff9b95;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgba(229, 57, 53, 0.12);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   }
 
   &__popover {
@@ -272,6 +320,53 @@
     margin: 0;
     font-size: 18px;
     font-weight: 600;
+  }
+
+  .cancel-dialog__content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cancel-dialog__showtime {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    strong {
+      font-size: 15px;
+    }
+
+    span {
+      color: #8a8a8a;
+      font-size: 12px;
+    }
+  }
+
+  .cancel-dialog__warning {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: rgba(229, 57, 53, 0.12);
+    color: #ff9b95;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .cancel-dialog__label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .cancel-dialog__content textarea {
+    width: 100%;
+    min-height: 80px;
+  }
+
+  .cancel-dialog__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
   }
 
   @media (max-width: 700px) {

@@ -3,6 +3,7 @@ export class Movie {
     public title: string,
     public synopsis: string,
     public poster: string,
+    public backdrop: string | null,
     public duration: number,
     public age_restriction: number,
     public released: Date,

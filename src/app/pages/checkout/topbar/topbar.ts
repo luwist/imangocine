@@ -31,7 +31,9 @@ export class Topbar {
 
     const id = this._route.snapshot.queryParamMap.get('movie');
 
-    const movie = await this._movieService.getById(id!);
+    if (!id) return;
+
+    const movie = await this._movieService.getById(id);
 
     this.movie.set(movie);
   }

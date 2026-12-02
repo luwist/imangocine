@@ -3,11 +3,12 @@ import { Movie } from '@app/models/movie.model';
 import { parseDate } from '@app/utils';
 
 export class MovieMapper {
-  public static toModel(request: MovieRequestDTO, poster: string): Movie {
+  public static toModel(request: MovieRequestDTO, poster: string, backdrop: string | null): Movie {
     return new Movie(
       request.title,
       request.synopsis,
       poster,
+      backdrop,
       Number(request.duration),
       Number(request.ageRating),
       parseDate(request.released) ?? new Date(),

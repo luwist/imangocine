@@ -172,6 +172,20 @@
     </div>
   </div>
 
+  <div class="field backdrop-field">
+    <label class="field__label">Backdrop</label>
+
+    <app-poster-upload
+      [variant]="'backdrop'"
+      label="Backdrop"
+      (fileChange)="onBackdropSelected($event)"
+    />
+
+    <p class="backdrop-field__hint">
+      Opcional. Se usa como fondo difuminado en el inicio. Si no se carga, se usa el póster.
+    </p>
+  </div>
+
   <div class="footer">
     @if (error()) {
       <p class="field__error">{{ error() }}</p>

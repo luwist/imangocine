@@ -15,6 +15,7 @@ import {
   Order,
   SeatMapService,
   Ticket,
+  Waitlist,
 } from '@app/services';
 import { OrderItemRepository } from '@app/repositories';
 import { CouponDTO } from '@app/dto';
@@ -38,6 +39,7 @@ export class PaymentStep {
   private readonly _loyaltyService = inject(Loyalty);
   private readonly _ticketRepository = inject(Ticket);
   private readonly _seatMapService = inject(SeatMapService);
+  private readonly _waitlistService = inject(Waitlist);
   private readonly _messageService = inject(MessageService);
 
   private readonly _orderItemRepository = inject(OrderItemRepository);
@@ -96,9 +98,25 @@ export class PaymentStep {
   }
 
   constructor() {
-    this._navigation.registerSubmitHandler('pay', () => this._submit());
+    this._navigation.registerSubmitHandler('pay', () => this._handleSubmit());
 
     inject(DestroyRef).onDestroy(() => this._navigation.unregisterSubmitHandler('pay'));
+  }
+
+  private async _handleSubmit(): Promise<boolean> {
+    try {
+      return await this._submit();
+    } catch (error) {
+      console.error('Checkout payment failed', error);
+
+      this._messageService.add({
+        severity: 'error',
+        summary: 'No se pudo completar la compra',
+        detail: 'Intentá de nuevo o volvé a elegir tus asientos.',
+      });
+
+      return false;
+    }
   }
 
   async ngOnInit() {
@@ -155,6 +173,12 @@ export class PaymentStep {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
 
+      this._messageService.add({
+        severity: 'error',
+        summary: 'Datos incompletos',
+        detail: 'Completá tus datos personales para continuar.',
+      });
+
       return false;
     }
 
@@ -180,7 +204,25 @@ export class PaymentStep {
 
     const state = this._checkoutSummary.snapshot;
 
-    if (!state.showtime?.id || !state.seats?.length) return false;
+    if (!state.showtime?.id || !state.seats?.length) {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'Compra incompleta',
+        detail: 'Volvé al paso de asientos y seleccioná tus butacas nuevamente.',
+      });
+
+      return false;
+    }
+
+    const startsAt = Date.parse(state.showtime?.starts_at);
+    if (!Number.isNaN(startsAt) && startsAt < Date.now()) {
+      this._messageService.add({
+        severity: 'warn',
+        summary: 'Función no disponible',
+        detail: 'Esta función ya pasó. Elegí otro horario para continuar.',
+      });
+      return false;
+    }
 
     let occupiedSeats: string[];
 
@@ -200,7 +242,8 @@ export class PaymentStep {
     if (unavailableSeats.length) {
       this._messageService.add({
         severity: 'error',
-        detail: 'Algunas butacas ya no están disponibles. Volvé al paso de asientos para elegir otras.',
+        detail:
+          'Algunas butacas ya no están disponibles. Volvé al paso de asientos para elegir otras.',
       });
 
       return false;
@@ -214,9 +257,12 @@ export class PaymentStep {
       discount_amount: this._checkoutSummary.discountAmount(),
       credit_used: creditUsed,
       total: this._checkoutSummary.total(),
-      // payment_method: paymentMethod,
       status: 'paid',
     });
+
+    console.log('ORDER ROMPEEEEEEE');
+    console.log(order);
+    console.log('ORDER ROMPEEEEEEE');
 
     if (creditUsed > 0 && profile?.id) {
       await this._creditService.spend(profile.id, creditUsed, order.id);
@@ -235,6 +281,10 @@ export class PaymentStep {
     }));
 
     await this._ticketRepository.add(seats);
+
+    if (profile?.id) {
+      void this._waitlistService.complete(state.showtime.id).catch(() => {});
+    }
 
     try {
       await this._seatMapService.releaseSeats(

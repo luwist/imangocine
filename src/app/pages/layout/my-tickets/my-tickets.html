@@ -78,6 +78,17 @@
               <i class="pi pi-arrow-right" aria-hidden="true"></i>
             </a>
 
+            @if (order.status === 'cancelled' && order.showtimes?.cancelled_at) {
+              <a
+                class="my-tickets__action"
+                [routerLink]="['/relocate']"
+                [queryParams]="{ order_id: order.id, showtime_id: order.showtime_id }"
+              >
+                Elegir otro horario
+                <i class="pi pi-arrow-right" aria-hidden="true"></i>
+              </a>
+            }
+
             @if (currentUserId() && canCancel(order)) {
               <button
                 type="button"

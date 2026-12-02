@@ -25,7 +25,7 @@ export class Loyalty {
       user_id: userId,
       order_id: orderId,
       points,
-      type: 'earn',
+      type: 'earned',
     });
 
     if (error) throw new Error(error.message);
@@ -100,7 +100,7 @@ export class Loyalty {
     const { error: txError } = await this._db.client.from('loyalty_transactions').insert({
       user_id: userId,
       points: -cost,
-      type: 'redeem',
+      type: 'redeemed',
     });
 
     if (txError) throw new Error(txError.message);

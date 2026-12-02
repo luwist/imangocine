@@ -6,6 +6,18 @@ export class ShowtimeRepository {
   private readonly _tableName = 'showtimes';
   private readonly _db = inject(Supabase);
 
+  async getById(showtimeId: string): Promise<any> {
+    const { data, error } = await this._db.client
+      .from(this._tableName)
+      .select('*, movie:movies(*), rooms(*)')
+      .eq('id', showtimeId)
+      .single();
+
+    if (error) throw error;
+
+    return data;
+  }
+
   async getByMovieId(movieId: string): Promise<any[]> {
     console.log(new Date().toISOString());
 

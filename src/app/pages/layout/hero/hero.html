@@ -1,13 +1,52 @@
 <section
   class="hero"
   aria-roledescription="carousel"
-  aria-label="Películas más vendidas"
+  aria-label="Películas destacadas"
   (mouseenter)="paused.set(true)"
   (mouseleave)="paused.set(false)"
   (focusin)="paused.set(true)"
   (focusout)="paused.set(false)"
 >
+  @if (movies().length) {
+    <div class="hero__backdrop" aria-hidden="true">
+      @for (movie of movies(); track movie.slug; let i = $index) {
+        <img
+          class="hero__backdrop-image"
+          [class.hero__backdrop-image--active]="i === current()"
+          [class.hero__backdrop-image--poster]="!movie.backdrop"
+          [src]="backgroundOf(movie)"
+          [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+          alt=""
+        />
+      }
+    </div>
+    <div class="hero__glow" aria-hidden="true"></div>
+  }
+
   <div class="hero__stage">
+    @if (loading()) {
+      <div class="hero__slides">
+        <article class="hero__slide hero__slide--active hero__slide--skeleton">
+          <div class="hero__content">
+            <p-skeleton width="170px" height="32px" borderRadius="50px" />
+            <div class="hero__info">
+              <div class="hero__meta">
+                <p-skeleton width="72px" height="34px" borderRadius="10px" />
+                <p-skeleton width="84px" height="34px" borderRadius="10px" />
+                <p-skeleton width="64px" height="34px" borderRadius="10px" />
+              </div>
+              <p-skeleton width="min(560px, 80vw)" height="72px" borderRadius="12px" />
+            </div>
+            <div class="hero__actions">
+              <p-skeleton width="190px" height="52px" borderRadius="50px" />
+            </div>
+          </div>
+          <div class="hero__poster-wrap hero__poster-wrap--skeleton">
+            <p-skeleton class="hero__poster-skeleton" width="100%" height="100%" borderRadius="20px" />
+          </div>
+        </article>
+      </div>
+    } @else {
     @if (movies().length > 1) {
       <button
         type="button"
@@ -42,39 +81,77 @@
           [attr.inert]="i !== current() ? '' : null"
         >
           <div class="hero__content">
-            <div class="hero__info">
-              <h1 class="hero__title">{{ movie.title }}</h1>
+            <span class="hero__eyebrow">
+              <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+              Lo más vendido de la semana
+            </span>
 
-              <div class="detail__meta">
-                <span class="pill">{{ movie.released | date: 'yyyy' }}</span>
-                <span class="pill">{{ movie.duration | minuteToHours }}</span>
-                <span class="pill">{{ movie.genres.map((g) => g.name).join(' / ') }}</span>
+            <div class="hero__info">
+              <div class="hero__meta" aria-label="Detalles de la película">
+                <span class="hero__meta-pill">{{ movie.released | date: 'yyyy' }}</span>
+                <span class="hero__meta-pill">{{ movie.duration | minuteToHours }}</span>
+                @if (ageLabel(movie.age_restriction)) {
+                  <span class="hero__age" [ngClass]="ageClass(movie.age_restriction)">{{ ageLabel(movie.age_restriction) }}</span>
+                }
+                @if (movie.rating) {
+                  <span class="hero__meta-pill hero__meta-pill--rating">
+                    <svg class="hero__star" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 3l2.7 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.2 6.5 20.2l1.1-6.2L3 9.6l6.3-.9L12 3z" />
+                    </svg>
+                    {{ movie.rating | number: '1.1-1' }}
+                  </span>
+                }
               </div>
 
-              <p class="hero__synopsis">{{ movie.synopsis }}</p>
+              <h1 class="hero__title">{{ movie.title }}</h1>
             </div>
 
-            <a pButton [routerLink]="['/movie', movie.slug]">Comprar entrada</a>
+            <div class="hero__actions">
+              <a class="hero__cta" [routerLink]="['/movie', movie.slug]">
+                Comprar entrada
+                <svg class="hero__cta-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a>
+            </div>
           </div>
 
-          <img class="hero__poster" [src]="movie.poster" [alt]="'Póster de ' + movie.title" />
+          <figure class="hero__poster-wrap">
+            <img
+              class="hero__poster"
+              [src]="movie.poster"
+              [alt]="'Póster de ' + movie.title"
+              [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+            />
+            <figcaption class="hero__poster-caption">
+              {{ displayNumber(i + 1) }} / {{ displayNumber(movies().length) }}
+            </figcaption>
+          </figure>
         </article>
       }
     </div>
+    }
   </div>
 
   @if (movies().length > 1) {
-    <div class="hero__dots">
-      @for (movie of movies(); track movie.slug; let i = $index) {
-        <button
-          type="button"
-          class="hero__dot"
-          [class.hero__dot--active]="i === current()"
-          [attr.aria-label]="'Ir a ' + movie.title"
-          [attr.aria-current]="i === current()"
-          (click)="goTo(i)"
-        ></button>
-      }
+    <div class="hero__controls">
+      <div class="hero__dots">
+        @for (movie of movies(); track movie.slug; let i = $index) {
+          <button
+            type="button"
+            class="hero__dot"
+            [class.hero__dot--active]="i === current()"
+            [attr.aria-label]="'Ir a ' + movie.title"
+            [attr.aria-current]="i === current()"
+            (click)="goTo(i)"
+          >
+            <span
+              class="hero__dot-fill"
+              [style.animation-play-state]="paused() ? 'paused' : 'running'"
+            ></span>
+          </button>
+        }
+      </div>
     </div>
   }
 </section>

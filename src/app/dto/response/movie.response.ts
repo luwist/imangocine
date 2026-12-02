@@ -12,7 +12,7 @@ export interface MovieResponseDTO {
   presale_days: number;
   presale_price: number | null;
   created_at: Date;
-  backdrop: string;
+  backdrop: string | null;
   trailer: null | string;
   status: Status;
   genres: Genre[];

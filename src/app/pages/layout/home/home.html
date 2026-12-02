@@ -1,8 +1,22 @@
-<app-hero [movies]="topMovies()" />
+<app-hero [movies]="topMovies()" [loading]="loading()" />
 
-<div class="movies">
+<div class="movies" id="cartelera">
+  <header class="movies__intro">
+    <div>
+      <span class="movies__kicker">Imango Cine · Cartelera</span>
+      <h2 class="movies__intro-title">¿Qué vamos a ver hoy?</h2>
+      <p class="movies__intro-copy">
+        Estrenos, preventas y clásicos para elegir tu próxima función.
+      </p>
+    </div>
+  </header>
+
   <div class="movies__toolbar">
     <div class="movies__search">
+      <svg class="movies__search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-4-4" />
+      </svg>
       <input
         #search
         pInputText
@@ -15,7 +29,7 @@
     </div>
 
     @if (searchTerm()) {
-      <button type="button" class="text-action" (click)="clearSearch()">Limpiar</button>
+      <button type="button" class="movies__clear" (click)="clearSearch()">Limpiar</button>
     }
   </div>
 
@@ -34,7 +48,13 @@
     @for (section of movieSections(); track section.key) {
       @if (section.movies.length) {
         <section class="movies__section">
-          <h2 class="movies__heading">{{ section.title }}</h2>
+          <div class="movies__heading-row">
+            <h2 class="movies__heading">{{ section.title }}</h2>
+            <span class="movies__count">
+              {{ section.movies.length }}
+              {{ section.movies.length === 1 ? 'película' : 'películas' }}
+            </span>
+          </div>
 
           <div class="movies__list">
             @for (movie of section.movies; track movie.slug) {
@@ -61,8 +81,22 @@
                   <span class="movie__badge movie__badge--right">{{
                     movie.duration | minuteToHours
                   }}</span>
+
+                  @if (movie.rating) {
+                    <span class="movie__rating">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="M12 3l2.7 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17.2 6.5 20.2l1.1-6.2L3 9.6l6.3-.9L12 3z"
+                        />
+                      </svg>
+                      {{ movie.rating | number: '1.1-1' }}
+                    </span>
+                  }
                 </div>
-                <h2 class="movie__title">{{ movie.title }}</h2>
+                <h3 class="movie__title">{{ movie.title }}</h3>
+                @if (movie.genres?.length) {
+                  <span class="movie__genre">{{ movie.genres[0].name }}</span>
+                }
               </a>
             }
           </div>

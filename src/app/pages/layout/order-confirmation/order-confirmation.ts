@@ -1,28 +1,38 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { TicketCard } from './ticket-card/ticket-card';
-import { ActivatedRoute } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { Order } from '@app/services';
+import { TicketCard } from './ticket-card/ticket-card';
 
 @Component({
-  imports: [TicketCard],
+  imports: [CommonModule, RouterLink, SkeletonModule, TicketCard],
   selector: 'app-order-confirmation',
   styleUrl: './order-confirmation.scss',
   templateUrl: './order-confirmation.html',
 })
 export class OrderConfirmation implements OnInit {
-  private _route = inject(ActivatedRoute);
+  order = signal<any>(null);
+  loading = signal(true);
 
+  ticketCount = computed(() => this.order()?.tickets?.length ?? 0);
+  total = computed(() => Number(this.order()?.total ?? 0));
+
+  private _route = inject(ActivatedRoute);
   private _orderRepository = inject(Order);
 
-  order = signal<any>(null);
-
   async ngOnInit() {
-    const orderId = this._route.snapshot.paramMap.get('orderId')!;
+    const orderId = this._route.snapshot.paramMap.get('orderId');
 
-    const order = await this._orderRepository.getById(orderId);
+    if (!orderId) {
+      this.loading.set(false);
+      return;
+    }
 
-    console.log(order);
-
-    this.order.set(order);
+    try {
+      this.order.set(await this._orderRepository.getById(orderId));
+    } finally {
+      this.loading.set(false);
+    }
   }
 }

@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+.layout__content {
+  min-height: calc(100vh - var(--header-height));
+  padding-top: var(--header-height);
+
+  &--overlay {
+    min-height: 100vh;
+    padding-top: 0;
+  }
+}

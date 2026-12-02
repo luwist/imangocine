@@ -1,6 +1,7 @@
 export interface MovieRequestDTO {
   title: string;
   poster: File;
+  backdrop: File | null;
   synopsis: string;
   duration: string;
   released: string;

@@ -34,9 +34,12 @@ export class MovieService {
   }
 
   async add(request: MovieRequestDTO): Promise<MovieResponseDTO> {
-    const poster = await this._storageService.uploadImage(request.poster);
+    const [poster, backdrop] = await Promise.all([
+      this._storageService.uploadImage(request.poster),
+      request.backdrop ? this._storageService.uploadImage(request.backdrop) : Promise.resolve(null),
+    ]);
 
-    const movie = MovieMapper.toModel(request, poster);
+    const movie = MovieMapper.toModel(request, poster, backdrop);
 
     const created = await this._movieRepository.add(movie);
 

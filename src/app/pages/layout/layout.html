@@ -1,3 +1,5 @@
 <app-header />
 
-<router-outlet />
+<main class="layout__content" [class.layout__content--overlay]="overlayHeader()">
+  <router-outlet />
+</main>

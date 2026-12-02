@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { AuthService, Supabase } from '@app/services';
+import { Notifications } from '../notifications/notifications';
 import { UserMenu } from '../auth/user-menu/user-menu';
 
 @Component({
-  imports: [CommonModule, UserMenu],
+  imports: [CommonModule, Notifications, UserMenu],
   selector: 'app-topbar',
   styleUrl: './topbar.scss',
   templateUrl: './topbar.html',

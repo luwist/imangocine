@@ -135,6 +135,18 @@
   //   font-size: 12px;
   //   color: var(--poster-error);
   // }
+
+  &--backdrop {
+    width: 640px;
+    max-width: 100%;
+    height: auto;
+
+    .poster__dropzone,
+    .poster__frame {
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+    }
+  }
 }
 
 .poster__change:hover .poster__scrim,

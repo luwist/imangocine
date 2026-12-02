@@ -1,20 +1,20 @@
-<div class="poster">
+<div class="poster" [class.poster--backdrop]="variant() === 'backdrop'">
   <input
     #fileInput
     class="poster__input"
     type="file"
-    accept="image/jpeg,image/png"
+    accept="image/jpeg,image/png,image/webp"
     (change)="onFileSelected($event)"
   />
 
   @if (preview(); as src) {
     <div class="poster__frame">
-      <img class="poster__image" [src]="src" alt="Póster de la película" />
+      <img class="poster__image" [src]="src" [alt]="label() + ' de la película'" />
 
       <button
         type="button"
         class="poster__change"
-        aria-label="Cambiar póster"
+        [attr.aria-label]="'Cambiar ' + label().toLowerCase()"
         (click)="fileInput.click()"
       >
         <span class="poster__scrim">
@@ -55,7 +55,7 @@
             </defs>
           </svg>
 
-          <span class="poster__label">Cambiar póster</span>
+          <span class="poster__label">Cambiar {{ label().toLowerCase() }}</span>
         </span>
       </button>
     </div>

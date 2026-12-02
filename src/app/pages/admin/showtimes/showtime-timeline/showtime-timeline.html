@@ -48,10 +48,30 @@
                     {{ showtime.room?.name ?? 'Sala' }} · {{ formatOf(showtime) }} ·
                     {{ languageLabel(showtime.language) }}
                   </span>
+                  @if (waitlistSize(showtime.id); as waiting) {
+                    <span class="timeline__waitlist">{{ waiting }} en espera</span>
+                  }
                 </div>
 
-                @if (!showtime.is_active) {
+                @if (showtime.cancelled_at) {
+                  <span class="timeline__status timeline__status--cancelled">Cancelada</span>
+                } @else if (!showtime.is_active) {
                   <span class="timeline__status">Inactiva</span>
+                } @else if (hasEnded(showtime)) {
+                  <span class="timeline__status timeline__status--ended">Finalizada</span>
+                } @else if (hasStarted(showtime)) {
+                  <span class="timeline__status timeline__status--live">En curso</span>
+                }
+
+                @if (canCancel(showtime)) {
+                  <button
+                    type="button"
+                    class="timeline__cancel"
+                    [disabled]="cancellingId() === showtime.id"
+                    (click)="requestCancel(showtime)"
+                  >
+                    {{ cancellingId() === showtime.id ? 'Cancelando...' : 'Cancelar función' }}
+                  </button>
                 }
 
                 <div class="timeline__popover" role="tooltip">
@@ -108,4 +128,51 @@
       </p>
     </div>
   }
+
+  <p-dialog
+    header="Cancelar función"
+    styleClass="cancel-dialog"
+    [style]="{ width: 'min(440px, 92vw)' }"
+    [modal]="true"
+    [dismissableMask]="true"
+    [closeOnEscape]="true"
+    [(visible)]="cancelDialogVisible"
+    (onHide)="closeCancelDialog()"
+  >
+    <div class="cancel-dialog__content">
+      <div class="cancel-dialog__showtime">
+        <strong>{{ cancelTarget()?.movie?.title ?? 'Película' }}</strong>
+        <span>
+          {{ cancelTarget()?.starts_at ? timeOf(cancelTarget().starts_at) : '—' }} ·
+          {{ cancelTarget()?.room?.name ?? 'Sala' }}
+        </span>
+      </div>
+
+      <p class="cancel-dialog__warning">
+        Se acreditará el importe de las compras realizadas. Esta acción no se puede deshacer.
+      </p>
+
+      <label class="cancel-dialog__label" for="cancel-reason">
+        Motivo de la cancelación (opcional)
+      </label>
+      <textarea
+        id="cancel-reason"
+        pTextarea
+        [autoResize]="true"
+        rows="3"
+        placeholder="Ingresá un motivo..."
+        [value]="cancelReason()"
+        (input)="cancelReason.set($any($event.target).value)"
+      ></textarea>
+    </div>
+
+    <ng-template #footer>
+      <div class="cancel-dialog__footer">
+        <button type="button" pButton [text]="true" (click)="closeCancelDialog()">Volver</button>
+        <button type="button" pButton severity="danger" (click)="confirmCancel()">
+          Cancelar función
+        </button>
+      </div>
+    </ng-template>
+  </p-dialog>
 </section>

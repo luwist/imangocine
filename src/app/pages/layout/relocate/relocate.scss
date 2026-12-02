@@ -1,0 +1,123 @@
+.relocate {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+
+  &__notice {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+
+    &--error {
+      border: 1px solid rgba(229, 57, 53, 0.4);
+      background-color: rgba(229, 57, 53, 0.1);
+      color: #ff9b95;
+    }
+  }
+
+  &__status {
+    color: #888888;
+    font-size: 14px;
+  }
+
+  &__summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 16px;
+    border: 1px solid #252527;
+    border-radius: 14px;
+    background-color: #1d1d1d;
+
+    img {
+      width: 52px;
+      height: 70px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    span {
+      color: #8ea9ff;
+      font-size: 13px;
+    }
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #2b2b2d;
+    border-radius: 12px;
+    background-color: #1d1d1d;
+    cursor: pointer;
+
+    &:hover {
+      border-color: #1d51fe;
+    }
+
+    &--selected {
+      border-color: #1d51fe;
+      background-color: #20242f;
+    }
+
+    input {
+      accent-color: #1d51fe;
+    }
+  }
+
+  &__option-time {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  &__option-detail {
+    color: #8a8a8a;
+    font-size: 13px;
+    text-transform: capitalize;
+  }
+
+  &__confirm {
+    width: 100%;
+    padding: 14px 18px;
+    border: 0;
+    border-radius: 12px;
+    background-color: #1d51fe;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__empty {
+    padding: 32px;
+    border: 1px solid #252527;
+    border-radius: 14px;
+    background-color: #1d1d1d;
+    text-align: center;
+
+    a {
+      color: #8ea9ff;
+    }
+  }
+}

@@ -1,123 +1,306 @@
 <section class="profile">
-  <div class="container__header">
-    <h1 class="container__title">Mi perfil</h1>
-  </div>
+  <div class="profile__glow" aria-hidden="true"></div>
 
-  @if (loading()) {
-    <p class="profile__status">Cargando perfil...</p>
-  } @else if (user(); as currentUser) {
-    <div class="profile__card">
-      <div class="profile__heading">
-        <img class="profile__avatar" [src]="currentUser.avatar" [alt]="currentUser.first_name" />
-        <div class="profile__identity">
-          <h2 class="profile__name">{{ currentUser.first_name }} {{ currentUser.last_name }}</h2>
-          <span class="profile__email">{{ currentUser.email }}</span>
-          <span class="profile__role">{{ roleLabel() }}</span>
-        </div>
-        <div class="profile__points">
-          <i class="pi pi-gift" aria-hidden="true"></i>
-          <span
-            ><strong>{{ points() }}</strong> puntos</span
-          >
-        </div>
-        <div class="profile__credit">
-          <i class="pi pi-wallet" aria-hidden="true"></i>
-          <span
-            ><strong>{{ creditBalance() | currency: 'ARS' }}</strong> de crédito</span
-          >
+  <div class="profile__inner">
+    <header class="profile__page-header">
+      <span class="profile__eyebrow">Tu cuenta</span>
+      <h1>Mi perfil</h1>
+      <p>Tus datos, beneficios y listas de espera en un solo lugar.</p>
+    </header>
+
+    @if (loading()) {
+      <div class="profile__loading">
+        <p-skeleton width="100%" height="240px" borderRadius="22px" />
+        <div class="profile__loading-grid">
+          <p-skeleton width="100%" height="440px" borderRadius="22px" />
+          <p-skeleton width="100%" height="440px" borderRadius="22px" />
         </div>
       </div>
-
-      <hr class="profile__divider" />
-
-      <h3 class="profile__section-title">Datos personales</h3>
-
-      <dl class="profile__details">
-        <div class="profile__detail">
-          <dt>Nombre</dt>
-          <dd>{{ currentUser.first_name }}</dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Apellido</dt>
-          <dd>{{ currentUser.last_name }}</dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Correo electrónico</dt>
-          <dd>{{ currentUser.email }}</dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Fecha de nacimiento</dt>
-          <dd>{{ formatDate(currentUser.birth_date) }}</dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Tipo de sangre</dt>
-          <dd>{{ currentUser.blood_type ?? '—' }}</dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Color de ojos</dt>
-          <dd class="profile__eye-color">
-            @if (eyeColor(); as color) {
-              <span class="profile__swatch" [style.background]="color.hex_code"></span>
-              {{ color.name }}
+    } @else if (user(); as currentUser) {
+      <section class="profile__hero">
+        <div class="profile__identity">
+          <div class="profile__avatar-wrap">
+            @if (currentUser.avatar) {
+              <img class="profile__avatar" [src]="currentUser.avatar" [alt]="fullName()" />
             } @else {
-              —
+              <span class="profile__avatar profile__avatar--initials">{{ initials() }}</span>
             }
-          </dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Días de vacaciones</dt>
-          <dd>{{ currentUser.vacation_days ?? 0 }}</dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Rol</dt>
-          <dd>{{ roleLabel() }}</dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Puntos de fidelización</dt>
-          <dd>{{ points() }}</dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Saldo de crédito</dt>
-          <dd>{{ creditBalance() | currency: 'ARS' }}</dd>
-        </div>
-        <div class="profile__detail">
-          <dt>Miembro desde</dt>
-          <dd>{{ formatDate(currentUser.created_at) }}</dd>
-        </div>
-      </dl>
+            <span class="profile__online" aria-hidden="true"></span>
+          </div>
 
-      <h3 class="profile__section-title">Movimientos de crédito</h3>
+          <div class="profile__identity-text">
+            <span class="profile__role">{{ roleLabel() }}</span>
+            <h2>{{ fullName() }}</h2>
+            <p class="profile__email">{{ currentUser.email }}</p>
+            <span class="profile__member">Miembro desde {{ formatDate(currentUser.created_at) }}</span>
+          </div>
+        </div>
 
-      @if (creditTransactions().length) {
-        <ul class="profile__transactions">
-          @for (transaction of creditTransactions(); track transaction.id) {
-            <li class="profile__transaction">
-              <div class="profile__transaction-info">
-                <span class="profile__transaction-type">
-                  {{ transaction.amount > 0 ? 'Crédito recibido' : 'Crédito utilizado' }}
-                </span>
-                <span class="profile__transaction-date">
-                  {{ formatDate(transaction.created_at) }}
-                </span>
+        <div class="profile__stats">
+          <div class="profile__stat profile__stat--points">
+            <span class="profile__stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 12v8a1 1 0 0 1-1 1h-6v-8" />
+                <path d="M4 12v8a1 1 0 0 0 1 1h6v-8" />
+                <path d="M12 3v18" />
+                <path d="M12 3c-2.5 0-4 1.5-4 3.5S9.5 10 12 10" />
+                <path d="M12 3c2.5 0 4 1.5 4 3.5S14.5 10 12 10" />
+              </svg>
+            </span>
+            <span class="profile__stat-label">Puntos</span>
+            <strong>{{ points() }}</strong>
+          </div>
+
+          <div class="profile__stat profile__stat--credit">
+            <span class="profile__stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="6" width="18" height="13" rx="2" />
+                <path d="M3 10h18" />
+                <path d="M16 15h2" />
+              </svg>
+            </span>
+            <span class="profile__stat-label">Crédito disponible</span>
+            <strong>{{ creditBalance() | currency: 'ARS' }}</strong>
+          </div>
+
+          <div class="profile__stat profile__stat--waitlist">
+            <span class="profile__stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                <path d="M10 21h4" />
+              </svg>
+            </span>
+            <span class="profile__stat-label">Turnos activos</span>
+            <strong>{{ activeWaitlists() }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="profile__grid">
+        <section class="profile__panel profile__panel--details">
+          <header class="profile__panel-header">
+            <div>
+              <span class="profile__panel-eyebrow">Cuenta</span>
+              <h3>Datos personales</h3>
+            </div>
+            <span class="profile__panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 8 0 0 1 16 0" />
+              </svg>
+            </span>
+          </header>
+
+          <dl class="profile__details">
+            <div class="profile__detail">
+              <dt>Nombre</dt>
+              <dd>{{ currentUser.first_name }}</dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Apellido</dt>
+              <dd>{{ currentUser.last_name }}</dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Correo electrónico</dt>
+              <dd>{{ currentUser.email }}</dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Fecha de nacimiento</dt>
+              <dd>{{ formatDate(currentUser.birth_date) }}</dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Tipo de sangre</dt>
+              <dd>{{ currentUser.blood_type ?? '—' }}</dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Color de ojos</dt>
+              <dd class="profile__eye-color">
+                @if (eyeColor(); as color) {
+                  <span class="profile__swatch" [style.background]="color.hex_code"></span>
+                  {{ color.name }}
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Días de vacaciones</dt>
+              <dd>{{ currentUser.vacation_days ?? 0 }}</dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Rol</dt>
+              <dd>{{ roleLabel() }}</dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Puntos de fidelización</dt>
+              <dd>{{ points() }}</dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Saldo de crédito</dt>
+              <dd>{{ creditBalance() | currency: 'ARS' }}</dd>
+            </div>
+            <div class="profile__detail">
+              <dt>Miembro desde</dt>
+              <dd>{{ formatDate(currentUser.created_at) }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <div class="profile__side">
+          <section class="profile__panel">
+            <header class="profile__panel-header">
+              <div>
+                <span class="profile__panel-eyebrow">Accesos</span>
+                <h3>Mis listas de espera</h3>
               </div>
-              <span
-                class="profile__transaction-amount"
-                [class.profile__transaction-amount--debit]="transaction.amount < 0"
-              >
-                {{ transaction.amount > 0 ? '+' : '' }}{{ transaction.amount | currency: 'ARS' }}
-              </span>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p class="profile__no-transactions">Todavía no tenés movimientos de crédito.</p>
-      }
-    </div>
-  } @else {
-    <div class="profile__empty">
-      <p class="profile__empty-title">No se pudo cargar tu perfil</p>
-      <p class="profile__empty-description">Iniciá sesión para ver tus datos personales.</p>
-      <a class="primary-action" routerLink="/">Volver al inicio</a>
-    </div>
-  }
+              <span class="profile__panel-count">{{ waitlistEntries().length }}</span>
+            </header>
+
+            @if (waitlistError(); as error) {
+              <p class="profile__alert">{{ error }}</p>
+            }
+
+            @if (waitlistEntries().length) {
+              <ul class="profile__waitlists">
+                @for (entry of waitlistEntries(); track entry.waitlist_id) {
+                  <li
+                    class="profile__waitlist"
+                    [class.profile__waitlist--active]="canBuyWaitlist(entry)"
+                    [class.profile__waitlist--expired]="isWaitlistExpired(entry)"
+                  >
+                    <div class="profile__waitlist-top">
+                      <span
+                        class="profile__waitlist-status"
+                        [class.profile__waitlist-status--active]="canBuyWaitlist(entry)"
+                      >
+                        {{ statusLabel(entry) }}
+                      </span>
+                      <span class="profile__waitlist-position">#{{ entry.position }}</span>
+                    </div>
+
+                    <h4>{{ entry.movie_title }}</h4>
+                    <p class="profile__waitlist-meta">
+                      {{ entry.starts_at | date: "d 'de' MMMM 'de' yyyy 'a las' HH:mm" }}
+                    </p>
+
+                    @if (canBuyWaitlist(entry) && entry.expires_at) {
+                      <p class="profile__waitlist-deadline">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v5l3 2" />
+                        </svg>
+                        Tu turno vence a las {{ entry.expires_at | date: 'HH:mm' }}
+                      </p>
+                    } @else if (isWaitlistExpired(entry)) {
+                      <p class="profile__waitlist-deadline profile__waitlist-deadline--expired">
+                        Este turno ya no está disponible.
+                      </p>
+                    }
+
+                    <div class="profile__waitlist-actions">
+                      @if (canBuyWaitlist(entry)) {
+                        <a
+                          class="profile__waitlist-buy"
+                          [routerLink]="['/checkout', 'seats']"
+                          [queryParams]="{ movie: entry.movie_id, showtime: entry.showtime_id }"
+                        >
+                          Comprar ahora
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                          </svg>
+                        </a>
+                      }
+                      <button
+                        type="button"
+                        class="profile__waitlist-leave"
+                        [disabled]="leavingId() === entry.waitlist_id"
+                        (click)="leaveWaitlist(entry)"
+                      >
+                        {{ leavingId() === entry.waitlist_id ? 'Saliendo...' : 'Salir' }}
+                      </button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="profile__empty-state">
+                <span aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                    <path d="M10 21h4" />
+                  </svg>
+                </span>
+                <p>No estás anotado en ninguna lista de espera.</p>
+              </div>
+            }
+          </section>
+
+          <section class="profile__panel">
+            <header class="profile__panel-header">
+              <div>
+                <span class="profile__panel-eyebrow">Historial</span>
+                <h3>Movimientos de crédito</h3>
+              </div>
+              <span class="profile__panel-count">{{ creditTransactions().length }}</span>
+            </header>
+
+            @if (creditTransactions().length) {
+              <ul class="profile__transactions">
+                @for (transaction of creditTransactions(); track transaction.id) {
+                  <li class="profile__transaction">
+                    <span
+                      class="profile__transaction-icon"
+                      [class.profile__transaction-icon--debit]="transaction.amount < 0"
+                      aria-hidden="true"
+                    >
+                      <svg viewBox="0 0 24 24">
+                        @if (transaction.amount > 0) {
+                          <path d="M12 5v14M6 13l6 6 6-6" />
+                        } @else {
+                          <path d="M12 19V5M6 11l6-6 6 6" />
+                        }
+                      </svg>
+                    </span>
+
+                    <div class="profile__transaction-info">
+                      <span class="profile__transaction-type">
+                        {{ transaction.amount > 0 ? 'Crédito recibido' : 'Crédito utilizado' }}
+                      </span>
+                      <span class="profile__transaction-date">
+                        {{ formatDate(transaction.created_at) }}
+                      </span>
+                    </div>
+
+                    <strong
+                      class="profile__transaction-amount"
+                      [class.profile__transaction-amount--debit]="transaction.amount < 0"
+                    >
+                      {{ transaction.amount > 0 ? '+' : '' }}{{ transaction.amount | currency: 'ARS' }}
+                    </strong>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="profile__empty-state">
+                <span aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="6" width="18" height="13" rx="2" />
+                    <path d="M3 10h18" />
+                  </svg>
+                </span>
+                <p>Todavía no tenés movimientos de crédito.</p>
+              </div>
+            }
+          </section>
+        </div>
+      </div>
+    } @else {
+      <div class="profile__missing">
+        <span class="profile__missing-icon" aria-hidden="true">?</span>
+        <h2>No se pudo cargar tu perfil</h2>
+        <p>Iniciá sesión para ver tus datos personales.</p>
+        <a class="profile__missing-action" routerLink="/">Volver al inicio</a>
+      </div>
+    }
+  </div>
 </section>

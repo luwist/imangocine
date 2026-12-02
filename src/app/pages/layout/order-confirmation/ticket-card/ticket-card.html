@@ -1,78 +1,111 @@
-<article class="ticket-card">
-  <div class="ticket-card__qr">
-    @if (qr.value(); as dataUrl) {
-      <img class="ticket-card__qr-image" [src]="dataUrl" alt="Código QR de la orden" />
-    } @else {
-      <div class="ticket-card__qr-image ticket-card__qr-image--loading"></div>
+<article class="ticket">
+  <div class="ticket__main">
+    <header class="ticket__top">
+      <span class="ticket__tag"><i aria-hidden="true"></i> Entrada digital</span>
+      <span class="ticket__order">Orden {{ order().code }}</span>
+    </header>
+
+    <div class="ticket__movie">
+      <img class="ticket__poster" [src]="movie().poster" [alt]="movie().title" />
+
+      <div class="ticket__movie-info">
+        <h2>{{ movie().title }}</h2>
+
+        <div class="ticket__badges">
+          @if (movie().released) {
+            <span>{{ movie().released | date: 'yyyy' }}</span>
+          }
+          @if (movie().duration) {
+            <span>{{ movie().duration | minuteToHours }}</span>
+          }
+          @if (languageLabel(showtime().language); as language) {
+            @if (language) {
+              <span>{{ language }}</span>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="ticket__details">
+      <div class="ticket__detail">
+        <span>Función</span>
+        <strong>{{ showtime().starts_at | date: "EEEE d 'de' MMMM" }}</strong>
+      </div>
+
+      <div class="ticket__detail">
+        <span>Hora</span>
+        <strong>{{ showtime().starts_at | date: 'HH:mm' }}</strong>
+      </div>
+
+      <div class="ticket__detail">
+        <span>Sala</span>
+        <strong>{{ room().name }}</strong>
+      </div>
+
+      <div class="ticket__detail">
+        <span>Butacas</span>
+        <strong>{{ seatCodes() }}</strong>
+      </div>
+    </div>
+
+    @if (buyer(); as person) {
+      <div class="ticket__buyer">
+        <span>Comprador</span>
+        <strong>{{ person.firstName ?? '' }} {{ person.lastName ?? '' }}</strong>
+        <small>{{ person.email }}</small>
+      </div>
     }
 
-    <div class="ticket-card__actions">
-      <button pButton class="ticket-card__download" (click)="download()">Descargar QR</button>
-      <button pButton class="ticket-card__download" (click)="downloadPdf()">Descargar PDF</button>
+    @if (orderItems().length) {
+      <div class="ticket__items">
+        <span class="ticket__section-title">Candy bar</span>
+
+        @for (item of orderItems(); track item.id) {
+          <div class="ticket__item">
+            <span>{{ item.quantity }} × {{ itemName(item) }}</span>
+            <strong>{{ money(item.unit_price * item.quantity) }}</strong>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="ticket__totals">
+      <div>
+        <span>Subtotal</span>
+        <strong>{{ money(order().subtotal) }}</strong>
+      </div>
+      <div>
+        <span>Descuento</span>
+        <strong>- {{ money(order().discount_amount) }}</strong>
+      </div>
+      <div class="ticket__total">
+        <span>Total</span>
+        <strong>{{ money(order().total) }}</strong>
+      </div>
     </div>
   </div>
 
-  <div class="ticket-card__content">
-    @if (order()) {
-      <header class="ticket-card__header">
-        <img
-          class="ticket-card__poster"
-          [src]="order().showtimes.movies.poster"
-          [alt]="order().showtimes.movies.title"
-        />
+  <aside class="ticket__pass">
+    <span class="ticket__pass-title">Tu código de acceso</span>
 
-        <div class="ticket-card__movie">
-          <h2 class="ticket-card__title">{{ order().showtimes.movies.title }}</h2>
+    <div class="ticket__qr">
+      @if (qr.value(); as dataUrl) {
+        <img class="ticket__qr-image" [src]="dataUrl" alt="Código QR de la orden" />
+      } @else {
+        <div class="ticket__qr-image ticket__qr-image--loading"></div>
+      }
+    </div>
 
-          <div class="ticket-card__badges">
-            <span class="ticket-card__badge">{{
-              order().showtimes.movies.released | date: 'yyyy'
-            }}</span>
-            <span class="ticket-card__badge">{{
-              order().showtimes.movies.duration | minuteToHours
-            }}</span>
-            <span class="ticket-card__badge">
-              @switch (order().showtimes.language) {
-                @case ('original') {
-                  Original
-                }
+    <span class="ticket__scan">Escaneá al ingresar</span>
 
-                @case ('subtitled') {
-                  Subtitulado
-                }
-
-                @case ('dubbed') {
-                  Doblado
-                }
-              }
-            </span>
-          </div>
-        </div>
-      </header>
-
-      <div class="ticket-card__details">
-        <div class="ticket-card__detail">
-          <div class="ticket-card__label">Sala</div>
-          <div class="ticket-card__value">{{ order().showtimes.rooms.name }}</div>
-        </div>
-
-        <div class="ticket-card__detail">
-          <div class="ticket-card__label">Asientos</div>
-          <div class="ticket-card__value">{{ seatCodes() }}</div>
-        </div>
-
-        <div class="ticket-card__detail">
-          <div class="ticket-card__label">Fecha</div>
-          <div class="ticket-card__value">
-            {{ order().showtimes.starts_at | date: "d 'de' MMMM" }}
-          </div>
-        </div>
-
-        <div class="ticket-card__detail">
-          <div class="ticket-card__label">Hora</div>
-          <div class="ticket-card__value">{{ order().showtimes.starts_at | date: 'HH:mm' }}</div>
-        </div>
-      </div>
-    }
-  </div>
+    <div class="ticket__actions">
+      <button type="button" class="ticket__download" (click)="download()">
+        Descargar QR
+      </button>
+      <button type="button" class="ticket__download ticket__download--ghost" (click)="downloadPdf()">
+        Descargar PDF
+      </button>
+    </div>
+  </aside>
 </article>

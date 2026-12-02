@@ -1,3 +1,5 @@
+<p-toast position="bottom-center" />
+
 <div class="container__header">
   <div>
     <h1 class="container__title">Funciones</h1>
@@ -7,4 +9,10 @@
   <app-create-showtime />
 </div>
 
-<app-showtime-timeline [showtimes]="showtimes()" [loading]="loading()" />
+<app-showtime-timeline
+  [showtimes]="showtimes()"
+  [waitlistCounts]="waitlistCounts()"
+  [loading]="loading()"
+  [cancellingId]="cancellingId()"
+  (cancel)="cancelShowtime($event)"
+/>

@@ -1,0 +1,101 @@
+<p-toast position="top-right" />
+
+<button
+  type="button"
+  class="notifications__trigger"
+  aria-label="Abrir notificaciones"
+  aria-haspopup="true"
+  (click)="popover.toggle($event)"
+>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g
+      clip-path="url(#clip0_2826_100350)"
+      stroke="#fff"
+      stroke-width="1.5"
+      stroke-linecap="square"
+      stroke-linejoin="round"
+    >
+      <path
+        d="M14.22 20.89c-.53.7-1.35 1.11-2.22 1.11s-1.7-.41-2.22-1.11M5.3 11.77c0 .52-.22 1.02-.59 1.39l-.95.95c-.76.76-.89 2.06-.18 3.04.47.64 1.27.96 2.07.96h12.86c1.15 0 2.16-.83 2.35-2.03.12-.79-.22-1.57-.79-2.14l-.83-.83c-.38-.38-.59-.88-.59-1.42v-3.5c0-.17-.02-.33-.04-.5-.62-3.52-3.51-5.7-6.63-5.7-3.68 0-6.67 2.98-6.67 6.67z"
+      />
+    </g>
+  </svg>
+
+  @if (unreadCount()) {
+    <span class="notifications__badge">{{ unreadCount() }}</span>
+  }
+</button>
+
+<p-popover #popover (onShow)="onOpen()">
+  <div class="notifications__panel">
+    <header class="notifications__header">
+      <strong>Notificaciones</strong>
+      @if (unreadCount()) {
+        <button type="button" class="notifications__mark-all" (click)="markAll()">
+          Marcar leídas
+        </button>
+      }
+    </header>
+
+    <button
+      type="button"
+      class="notifications__enable"
+      [disabled]="enablingPush()"
+      (click)="enablePush()"
+    >
+      {{ enablingPush() ? 'Activando...' : 'Activar notificaciones push' }}
+    </button>
+
+    @if (pushMessage(); as message) {
+      <p class="notifications__message">{{ message }}</p>
+    }
+
+    @if (loading()) {
+      <p class="notifications__empty">Cargando...</p>
+    } @else {
+      @for (item of visibleItems(); track item.id) {
+        @if (linkOf(item); as link) {
+          <a
+            class="notifications__item"
+            [class.notifications__item--unread]="!item.read_at"
+            [routerLink]="link"
+            [queryParams]="queryParamsOf(item)"
+            (click)="open(item, popover)"
+          >
+            <span class="notifications__item-header">
+              <strong>{{ item.title }}</strong>
+              <time [attr.datetime]="item.created_at">
+                {{ item.created_at | date: 'd MMM HH:mm' }}
+              </time>
+            </span>
+            <span class="notifications__item-body">{{ item.body }}</span>
+            @if (item.type === 'showtime_cancelled') {
+              <span class="notifications__item-action">Elegir otro horario →</span>
+            } @else if (item.type === 'waitlist_turn') {
+              <span class="notifications__item-action">Comprar ahora →</span>
+            }
+          </a>
+        } @else {
+          <div
+            class="notifications__item notifications__item--inactive"
+            [class.notifications__item--unread]="!item.read_at"
+            (click)="open(item, popover)"
+          >
+            <span class="notifications__item-header">
+              <strong>{{ item.title }}</strong>
+              <time [attr.datetime]="item.created_at">
+                {{ item.created_at | date: 'd MMM HH:mm' }}
+              </time>
+            </span>
+            <span class="notifications__item-body">{{ item.body }}</span>
+            @if (item.type === 'waitlist_turn') {
+              <span class="notifications__item-action notifications__item-action--inactive">Turno vencido</span>
+            }
+          </div>
+        }
+      } @empty {
+        <p class="notifications__empty">No tenés notificaciones.</p>
+      }
+    }
+  </div>
+</p-popover>

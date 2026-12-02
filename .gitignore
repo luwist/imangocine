@@ -44,3 +44,7 @@ __screenshots__/
 Thumbs.db
 
 /src/environments
+
+# Supabase local state and secrets
+/supabase/.temp/
+/supabase/.env*

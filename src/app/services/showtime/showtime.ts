@@ -91,7 +91,9 @@ export class Showtime {
       `,
       )
       .eq('movie_id', movieId)
-      .eq('is_active', true);
+      .eq('is_active', true)
+      .gt('starts_at', new Date().toISOString())
+      .order('starts_at', { ascending: true });
 
     if (error) throw error;
 
@@ -127,6 +129,17 @@ export class Showtime {
     const { data, error } = await this._db.client.rpc('create_showtimes', values);
 
     if (error) throw error;
+
+    return data;
+  }
+
+  async cancel(id: string, reason?: string | null): Promise<any> {
+    const { data, error } = await this._db.client.rpc('cancel_showtime', {
+      p_showtime_id: id,
+      p_reason: reason ?? null,
+    });
+
+    if (error) throw new Error(error.message || 'No se pudo cancelar la función.');
 
     return data;
   }

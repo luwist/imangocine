@@ -1,12 +1,11 @@
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, input, LOCALE_ID, resource } from '@angular/core';
 import { MinuteToHoursPipe } from '@app/pipes';
-import { ButtonModule } from '@openng/optimus-ui/button';
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
 
 @Component({
-  imports: [CommonModule, MinuteToHoursPipe, ButtonModule],
+  imports: [CommonModule, MinuteToHoursPipe],
   selector: 'app-ticket-card',
   styleUrl: './ticket-card.scss',
   templateUrl: './ticket-card.html',
@@ -33,7 +32,12 @@ export class TicketCard {
 
   private readonly _tickets = computed<any[]>(() => this.order()?.tickets ?? []);
 
-  private readonly _buyer = computed<any | null>(() => {
+  readonly movie = computed<any>(() => this.order()?.showtimes?.movies ?? {});
+  readonly showtime = computed<any>(() => this.order()?.showtimes ?? {});
+  readonly room = computed<any>(() => this.order()?.showtimes?.rooms ?? {});
+  readonly orderItems = computed<any[]>(() => this.order()?.order_items ?? []);
+
+  readonly buyer = computed<any | null>(() => {
     const orderId = this.order()?.id;
 
     if (!orderId) return null;
@@ -56,6 +60,18 @@ export class TicketCard {
       .map((seat: any) => seat.seat_code)
       .join(', '),
   );
+
+  money(value: any): string {
+    return this._money(value);
+  }
+
+  languageLabel(language?: string): string {
+    return this._languageLabel(language);
+  }
+
+  itemName(item: any): string {
+    return item?.combo?.name ?? item?.product?.name ?? 'Producto';
+  }
 
   download(): void {
     const dataUrl = this.qr.value();
@@ -160,7 +176,7 @@ export class TicketCard {
     y = this._section(doc, 'Butacas', y, contentWidth);
     y = this._seatTable(doc, tickets, y, contentWidth);
 
-    const buyer = this._buyer();
+    const buyer = this.buyer();
 
     if (buyer) {
       const fullName = `${buyer.firstName ?? ''} ${buyer.lastName ?? ''}`.trim();

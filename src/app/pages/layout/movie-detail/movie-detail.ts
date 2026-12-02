@@ -1,17 +1,23 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
-import { ButtonModule } from '@openng/optimus-ui/button';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService, MovieService, Review } from '@app/services';
 import { MinuteToHoursPipe } from '@app/pipes';
 
+const AGE_LABELS: Record<number, string> = { 0: 'ATP', 13: '+13', 18: '+18' };
+const STATUS_LABELS: Record<string, string> = {
+  SHOWING_NOW: 'En cartelera',
+  PRESALE: 'Preventa',
+  COMING_SOON: 'Próximamente',
+};
+
 @Component({
   imports: [
     CommonModule,
+    RouterLink,
     SkeletonModule,
-    ButtonModule,
     DatePipe,
     MinuteToHoursPipe,
     ReactiveFormsModule,
@@ -38,6 +44,12 @@ export class MovieDetail implements OnInit {
   });
 
   reviewCount = computed(() => this.reviews().length);
+
+  displayRating = computed(() => {
+    if (this.reviewCount()) return this.averageRating();
+
+    return Number(this.movie()?.rating ?? 0);
+  });
 
   reviewForm = new FormGroup({
     rating: new FormControl<number>(0, {
@@ -83,13 +95,28 @@ export class MovieDetail implements OnInit {
     return Array.from({ length: 5 }, (_, i) => i < rating);
   }
 
+  ageLabel(value: number): string {
+    return AGE_LABELS[value] ?? '';
+  }
+
+  statusLabel(value?: string): string {
+    return STATUS_LABELS[value ?? ''] ?? 'Película';
+  }
+
+  genresLabel(movie: any): string {
+    return (movie?.genres ?? []).map((genre: any) => genre.name).join(' / ');
+  }
+
   toggleSynopsis() {
     this.isExpanded.update((value) => !value);
   }
 
   async onBuyTicket() {
+    const movie = this.movie();
+    if (!movie) return;
+
     await this._router.navigate(['checkout', 'showtime'], {
-      queryParams: { movie: this.movie().id },
+      queryParams: { movie: movie.id },
     });
   }
 
@@ -128,17 +155,12 @@ export class MovieDetail implements OnInit {
     this.reviewError.set(null);
 
     try {
-      console.log('CREAR EL COMMENT');
-
       const created = await this._reviewService.add({
         user_id: this.currentUser()!.id,
         movie_id: this.movie().id,
         rating,
         comment: trimmedComment,
       });
-
-      console.log('SE CREO EL COMMENT');
-      console.log(created);
 
       this.reviews.update((reviews) => [created, ...reviews]);
       this.reviewForm.reset({ rating: 0, comment: '' });

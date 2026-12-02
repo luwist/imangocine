@@ -1,7 +1,7 @@
-import { Component, OnDestroy, output, signal } from '@angular/core';
+import { Component, input, OnDestroy, output, signal } from '@angular/core';
 
 const MAX_SIZE_BYTES = 2 * 1024 * 1024;
-const ACCEPTED_TYPES = ['image/jpeg', 'image/png'];
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Component({
   imports: [],
@@ -10,6 +10,9 @@ const ACCEPTED_TYPES = ['image/jpeg', 'image/png'];
   templateUrl: './poster-upload.html',
 })
 export class PosterUpload implements OnDestroy {
+  readonly label = input('Póster');
+  readonly variant = input<'poster' | 'backdrop'>('poster');
+
   fileChange = output<File | null>();
 
   preview = signal<string | null>(null);
@@ -24,7 +27,7 @@ export class PosterUpload implements OnDestroy {
     if (!file) return;
 
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      this.error.set('Elegí una imagen JPG o PNG.');
+      this.error.set('Elegí una imagen JPG, PNG o WEBP.');
       return;
     }
 

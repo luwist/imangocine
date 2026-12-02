@@ -1,0 +1,72 @@
+<section class="relocate">
+  <div class="container__header">
+    <div>
+      <h1 class="container__title">Elegí otro horario</h1>
+      <p class="container__subtitle">
+        Tu compra fue cancelada y acreditamos {{ creditAmount() | currency: 'ARS' }} para que puedas
+        reubicarla sin costo.
+      </p>
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <p class="relocate__notice relocate__notice--error">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="relocate__status">Cargando horarios disponibles...</p>
+  } @else if (order()) {
+    <div class="relocate__summary">
+      <img [src]="order().showtimes?.movies?.poster" [alt]="order().showtimes?.movies?.title" />
+      <div>
+        <strong>{{ order().showtimes?.movies?.title }}</strong>
+        <span>Crédito disponible: {{ balance() | currency: 'ARS' }}</span>
+      </div>
+    </div>
+
+    @if (alternatives().length) {
+      <div class="relocate__options">
+        @for (showtime of alternatives(); track showtime.id) {
+          <label
+            class="relocate__option"
+            [class.relocate__option--selected]="selectedId() === showtime.id"
+          >
+            <input
+              type="radio"
+              name="showtime"
+              [value]="showtime.id"
+              [checked]="selectedId() === showtime.id"
+              (change)="selectedId.set(showtime.id)"
+            />
+            <span class="relocate__option-time">{{ timeOf(showtime.starts_at) }}</span>
+            <span class="relocate__option-detail">
+              {{ showtime.starts_at | date: "EEEE d 'de' MMMM" }}
+              @if (showtime.rooms?.name) {
+                · {{ showtime.rooms.name }}
+              }
+              @if (showtime.format) {
+                · {{ showtime.format }}
+              }
+            </span>
+          </label>
+        }
+      </div>
+
+      <button
+        class="relocate__confirm"
+        type="button"
+        [disabled]="!selectedId() || relocating()"
+        (click)="confirm()"
+      >
+        {{ relocating() ? 'Reubicando...' : 'Confirmar reubicación' }}
+      </button>
+    } @else {
+      <div class="relocate__empty">
+        <p>No hay otras funciones disponibles de esta película en este momento.</p>
+        <a routerLink="/">Ver cartelera</a>
+      </div>
+    }
+  } @else {
+    <p class="relocate__status">No se pudo cargar la compra.</p>
+  }
+</section>

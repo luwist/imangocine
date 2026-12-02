@@ -26,19 +26,54 @@
 
     <div class="picker-list">
       @for (time of availableDays()[selectedDay()].showtimes; track $index) {
-        <button type="button" class="time-picker" (click)="onSelectedTime(time, $index)">
-          <span
-            class="time-picker--name"
-            [ngClass]="{ 'picker---active': selectedTime() === $index }"
+        <div class="time-picker" [class.time-picker--soldout]="isSoldOut(time.id)">
+          <button
+            type="button"
+            class="time-picker__select"
+            [disabled]="isSoldOut(time.id)"
+            (click)="onSelectedTime(time, $index)"
           >
-            {{ time.starts_at | date: 'h:mm a' : '-0300' }}
-          </span>
+            <span
+              class="time-picker--name"
+              [ngClass]="{ 'picker---active': selectedTime() === $index }"
+            >
+              {{ time.starts_at | date: 'h:mm a' : '-0300' }}
+            </span>
 
-          <span class="time-picker--subname">{{ time.rooms.format }}</span>
-        </button>
+            <span class="time-picker--subname">{{ time.rooms.format }}</span>
+          </button>
+
+          @if (isSoldOut(time.id)) {
+            <span class="time-picker__badge">Agotado</span>
+            <button
+              type="button"
+              class="time-picker__waitlist"
+              [disabled]="joiningId() === time.id"
+              (click)="onToggleWaitlist(time)"
+            >
+              @if (joiningId() === time.id) {
+                Procesando...
+              } @else if (waitlistEntryFor(time.id); as entry) {
+                @if (canBuyWaitlist(entry)) {
+                  Ir a comprar (tu turno)
+                } @else if (isWaitlistExpired(entry)) {
+                  Turno vencido
+                } @else {
+                  Salir de la lista (#{{ entry.position }})
+                }
+              } @else {
+                Sumarme a la lista
+              }
+            </button>
+          }
+        </div>
       } @empty {
         <p class="selector__empty">No hay funciones para este día.</p>
       }
     </div>
   </section>
+}
+
+@if (waitlistMessage(); as message) {
+  <p class="selector__notice">{{ message }}</p>
 }

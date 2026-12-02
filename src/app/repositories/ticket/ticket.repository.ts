@@ -11,7 +11,8 @@ export class TicketRepository {
     const { data, error } = await this._db.client
       .from(this._tableName)
       .select('seat_code')
-      .eq('showtime_id', showtimeId);
+      .eq('showtime_id', showtimeId)
+      .eq('status', 'active');
 
     if (error) throw error;
 

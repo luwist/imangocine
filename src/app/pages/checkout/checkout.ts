@@ -1,7 +1,8 @@
 import { Component, HostListener, inject } from '@angular/core';
-import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { Topbar } from './topbar/topbar';
 import { Summary } from './summary/summary';
+import { ShowtimeRepository } from '@app/repositories';
 import { CheckoutSummary, MovieService, SeatMapService, SessionId } from '@app/services';
 
 @Component({
@@ -15,15 +16,44 @@ export class Checkout {
   private _checkoutSummaryService = inject(CheckoutSummary);
   private _seatMapService = inject(SeatMapService);
   private _sessionIdService = inject(SessionId);
+  private _showtimeRepository = inject(ShowtimeRepository);
   private _route = inject(ActivatedRoute);
+  private _router = inject(Router);
   private _holdsReleased = false;
 
   async ngOnInit() {
-    const movieId = this._route.snapshot.queryParamMap.get('movie')!;
+    const movieId = this._route.snapshot.queryParamMap.get('movie');
+    const showtimeId = this._route.snapshot.queryParamMap.get('showtime');
 
-    const movie = await this._movieService.getById(movieId);
+    if (showtimeId) {
+      const showtime = await this._showtimeRepository.getById(showtimeId);
 
-    this._checkoutSummaryService.setMovie(movie);
+      if (this._isShowtimePast(showtime)) {
+        await this._router.navigate(['/movies', showtime.movie_id ?? movieId ?? ''], {
+          replaceUrl: true,
+        });
+        return;
+      }
+
+      this._checkoutSummaryService.setShowtime(showtime);
+
+      if (showtime.movie) {
+        this._checkoutSummaryService.setMovie(showtime.movie);
+
+        return;
+      }
+    }
+
+    if (movieId) {
+      const movie = await this._movieService.getById(movieId);
+
+      this._checkoutSummaryService.setMovie(movie);
+    }
+  }
+
+  private _isShowtimePast(showtime: any): boolean {
+    const startsAt = Date.parse(showtime?.starts_at);
+    return !Number.isNaN(startsAt) && startsAt < Date.now();
   }
 
   @HostListener('window:pagehide')

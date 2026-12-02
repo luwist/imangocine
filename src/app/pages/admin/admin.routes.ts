@@ -55,6 +55,12 @@ export const routes: Routes = [
         loadComponent: () => import('./showtimes/showtimes').then((m) => m.Showtimes),
       },
       {
+        path: 'waitlists',
+        title: 'Listas de espera',
+        canActivate: [sectionGuard('waitlists')],
+        loadComponent: () => import('./waitlists/waitlists').then((m) => m.Waitlists),
+      },
+      {
         path: 'rooms',
         title: 'Salas',
         canActivate: [sectionGuard('showtimes')],

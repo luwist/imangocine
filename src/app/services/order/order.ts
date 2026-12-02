@@ -29,6 +29,9 @@ export class Order {
       .select()
       .single();
 
+    console.log('ERROR ORDER ADDDDD');
+    console.log(error);
+    console.log('ERROR ORDER ADDDDD');
     if (error) throw new Error(`Failed to create order: ${error.message}`);
 
     return data;
@@ -45,7 +48,14 @@ export class Order {
           rooms(*), 
           movies(*)
         ),
-        tickets(*)
+        tickets(*),
+        order_items(
+          id,
+          quantity,
+          unit_price,
+          products(name),
+          combos(name)
+        )
       `,
       )
       .eq('id', id)
@@ -190,5 +200,16 @@ export class Order {
     if (error) throw new Error(error.message || 'No se pudo cancelar la compra.');
 
     return { order: await this.getById(id), credit: Number(data ?? 0) };
+  }
+
+  async relocate(orderId: string, showtimeId: string): Promise<any> {
+    const { data, error } = await this._db.client.rpc('relocate_with_credit', {
+      p_order_id: orderId,
+      p_showtime_id: showtimeId,
+    });
+
+    if (error) throw new Error(error.message || 'No se pudo reubicar la compra.');
+
+    return data;
   }
 }

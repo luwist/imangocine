@@ -62,6 +62,7 @@ export class CreateMovie implements OnInit {
   form = new FormGroup(
     {
       poster: new FormControl<File | null>(null, Validators.required),
+      backdrop: new FormControl<File | null>(null),
       title: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
       synopsis: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
       duration: new FormControl<number | null>(null, Validators.required),
@@ -143,6 +144,10 @@ export class CreateMovie implements OnInit {
     this.form.controls.poster.setValue(file);
   }
 
+  onBackdropSelected(file: File | null) {
+    this.form.controls.backdrop.setValue(file);
+  }
+
   async onCreate() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -178,6 +183,7 @@ export class CreateMovie implements OnInit {
   private _buildRequest(): MovieRequestDTO {
     const {
       poster,
+      backdrop,
       title,
       synopsis,
       duration,
@@ -192,6 +198,7 @@ export class CreateMovie implements OnInit {
       title,
       synopsis,
       poster: poster!,
+      backdrop,
       duration: String(duration),
       released,
       ageRating: String(ageRating),
