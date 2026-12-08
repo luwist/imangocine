@@ -308,11 +308,7 @@ export class PaymentStep {
 
     if (profile?.id) {
       try {
-        await this._loyaltyService.earnFromOrder(
-          profile.id,
-          order.id,
-          this._checkoutSummary.total(),
-        );
+        await this._loyaltyService.earnFromOrder(profile.id, order.id, state.seats.length);
       } catch {
         // no bloquear la confirmación si falla la acreditación de puntos
       }

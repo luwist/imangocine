@@ -16,8 +16,8 @@ export class Loyalty {
     return (data ?? []).reduce((total, row: any) => total + Number(row.points ?? 0), 0);
   }
 
-  async earnFromOrder(userId: string, orderId: string, amount: number): Promise<number> {
-    const points = Math.floor(Number(amount));
+  async earnFromOrder(userId: string, orderId: string, ticketCount: number): Promise<number> {
+    const points = Math.max(0, Math.floor(Number(ticketCount))) * 5;
 
     if (points <= 0) return 0;
 

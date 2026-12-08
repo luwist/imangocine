@@ -96,7 +96,7 @@ function stringifyData(data: Record<string, unknown>): Record<string, string> {
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') {
-    return new Response('ok', { status: 204 });
+    return new Response(null, { status: 204 });
   }
 
   const secret = Deno.env.get('WEBHOOK_SECRET');
@@ -144,10 +144,12 @@ Deno.serve(async (request) => {
     return Response.json({ error: 'missing FCM project id' }, { status: 500 });
   }
 
+  const title = record.title ?? 'imangocine';
+  const body = record.body ?? '';
   const data = stringifyData({
     ...(record.data ?? {}),
-    title: record.title ?? 'imangocine',
-    body: record.body ?? '',
+    title,
+    body,
     type: record.type ?? '',
   });
   let sent = 0;
@@ -165,6 +167,7 @@ Deno.serve(async (request) => {
         body: JSON.stringify({
           message: {
             token: item.token,
+            notification: { title, body },
             data,
           },
         }),
@@ -175,6 +178,8 @@ Deno.serve(async (request) => {
       sent += 1;
       continue;
     }
+
+    console.error('FCM error', response.status, await response.text());
 
     if (response.status === 404 || response.status === 410) {
       staleIds.push(item.id);

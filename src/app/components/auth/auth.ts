@@ -185,6 +185,8 @@ export class Auth implements OnInit {
       this.isRegisterLoading.set(true);
 
       await this._authService.register(data, EUserRole.Customer);
+
+      await this._loadCurrentProfile();
     } catch (error) {
       const detail =
         error instanceof Error && error.message.includes('already registered')

@@ -173,11 +173,32 @@ export class CreateShowtime {
       this.visible.set(false);
 
       this.form.reset();
-    } catch {
+    } catch (error: any) {
+      const message =
+        typeof error?.message === 'string' ? error.message : '';
+      const details =
+        typeof error?.details === 'string' ? error.details : '';
+      const hint = typeof error?.hint === 'string' ? error.hint : '';
+      const normalized = `${message} ${details} ${hint}`.toLowerCase();
+      const noRoom =
+        (normalized.includes('sala') || normalized.includes('room')) &&
+        (normalized.includes('dispon') ||
+          normalized.includes('ocup') ||
+          normalized.includes('capacidad') ||
+          normalized.includes('no hay') ||
+          normalized.includes('available') ||
+          normalized.includes('capacity') ||
+          normalized.includes('llena') ||
+          normalized.includes('conflict') ||
+          normalized.includes('solap'));
+
       this._messageService.add({
         severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo crear la función. Intentá de nuevo.',
+        summary: 'No se pudo crear la función',
+        detail: noRoom
+          ? 'No hay una sala disponible para ese formato y horario. La sala compatible ya tiene funciones programadas en ese rango.'
+          : message || 'Ocurrió un error al crear la función. Intentá de nuevo.',
+        life: 6000,
       });
     } finally {
       this.isLoading.set(false);

@@ -50,6 +50,9 @@ export class Room {
       expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
     });
 
+    console.log('ERRORSITOOOOOOOOOOOO');
+    console.log(error);
+
     if (error) throw error;
   }
 

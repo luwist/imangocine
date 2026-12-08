@@ -16,7 +16,7 @@ import { buildSeatRows } from './seat-layout';
   providers: [MessageService],
 })
 export class SeatStep {
-  readonly maxSeats = 5;
+  readonly maxSeats = 10;
 
   private readonly _destroyRef = inject(DestroyRef);
   private readonly _messageService = inject(MessageService);
@@ -66,7 +66,7 @@ export class SeatStep {
       this.limitReached.set(true);
 
       this._messageService.add({
-        detail: 'Llegaste al máximo de 5 butacas permitidas',
+        detail: 'Llegaste al máximo de 10 butacas permitidas',
       });
 
       return;
