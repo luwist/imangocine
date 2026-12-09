@@ -51,7 +51,8 @@ export class Auth implements OnInit {
   bloodType = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
   eyeColors = signal<any[]>([]);
 
-  readonly showTestUsers = isDevMode();
+  // readonly showTestUsers = isDevMode();
+  readonly showTestUsers = true;
   readonly testUsers = [
     { label: 'Admin', email: 'jvilchez@imangocine.com', password: 'imangocine2026' },
     { label: 'Martin Aguirre', email: 'maguirre@imangocine.com', password: '123456' },
