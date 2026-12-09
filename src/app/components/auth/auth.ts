@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, isDevMode, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Access, AuthService, EyeColor, Supabase } from '@app/services';
@@ -50,6 +50,16 @@ export class Auth implements OnInit {
 
   bloodType = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
   eyeColors = signal<any[]>([]);
+
+  readonly showTestUsers = isDevMode();
+  readonly testUsers = [
+    { label: 'Admin', email: 'jvilchez@imangocine.com', password: 'imangocine2026' },
+    { label: 'Martin Aguirre', email: 'maguirre@imangocine.com', password: '123456' },
+    { label: 'Juan Perez', email: 'jperez@imangocine.com', password: '123456' },
+    { label: 'Peter Parker', email: 'pparker@gmail.com', password: '123456' },
+    { label: 'Renata Paredes', email: 'rparedes@gmail.com', password: '123456' },
+    { label: 'Thiago Silva', email: 'tsilva@gmail.com', password: '123456' },
+  ];
 
   loginForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
@@ -121,6 +131,10 @@ export class Auth implements OnInit {
 
   backToLogin(): void {
     this.view.set('login');
+  }
+
+  fillTestUser(user: { email: string; password: string }): void {
+    this.loginForm.patchValue({ email: user.email, password: user.password });
   }
 
   close(): void {

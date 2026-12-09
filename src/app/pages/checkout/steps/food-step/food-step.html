@@ -10,6 +10,40 @@
       }
     </div>
   } @else {
+    @if (points() > 0 || foodRewards().length > 0) {
+      <div class="loyalty-redeem">
+        <div class="loyalty-redeem__header">
+          <h2 class="food-step__title">Canjeá con tus puntos</h2>
+          <span class="loyalty-redeem__points">Disponibles: {{ pointsAvailable() }} pts</span>
+        </div>
+        <p class="loyalty-redeem__hint">Canjeá productos del candy y se agregan a tu pedido sin costo. Los puntos se descuentan al confirmar la compra.</p>
+
+        @if (foodRewards().length > 0) {
+          <div class="loyalty-redeem__list">
+            @for (reward of foodRewards(); track reward.id) {
+              <div class="loyalty-redeem__item">
+                <div class="loyalty-redeem__info">
+                  <span class="loyalty-redeem__name">{{ reward.products?.name ?? reward.name }}</span>
+                  <span class="loyalty-redeem__cost">{{ reward.points_cost }} pts</span>
+                </div>
+                <div class="loyalty-redeem__actions">
+                  @if (rewardQty(reward) > 0) {
+                    <button type="button" class="loyalty-redeem__btn" (click)="removeFoodReward(reward)">-</button>
+                    <span class="loyalty-redeem__qty">{{ rewardQty(reward) }}</span>
+                  }
+                  <button type="button" class="loyalty-redeem__btn loyalty-redeem__btn--primary" [disabled]="!canRedeemReward(reward)" (click)="redeemFoodReward(reward)">
+                    {{ rewardQty(reward) > 0 ? '+' : 'Canjear' }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="loyalty-redeem__empty">No hay recompensas de candy disponibles por ahora.</p>
+        }
+      </div>
+    }
+
     @for (group of menu(); track group.combo_id) {
       <h2 class="food-step__title">{{ group.name }}</h2>
 

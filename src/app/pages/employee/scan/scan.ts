@@ -45,6 +45,7 @@ export class Scan {
     this.mode.set(mode);
     this.result.set(null);
     this.errorMessage.set('');
+    this._lastCode = '';
   }
 
   async startScanner(): Promise<void> {
@@ -61,6 +62,7 @@ export class Scan {
 
     this.scannerStatus.set('starting');
     this.scannerMessage.set('');
+    this._lastCode = '';
 
     try {
       this._stream = await navigator.mediaDevices.getUserMedia({
@@ -84,6 +86,7 @@ export class Scan {
     this.scanning.set(false);
     this.scannerStatus.set('idle');
     this.scannerMessage.set('');
+    this._lastCode = '';
     this._stopLoop();
     this._stopStream();
   }
@@ -108,11 +111,8 @@ export class Scan {
 
       const result = await this._orderService.validateByCode(normalized, this.mode(), profile.id);
 
-      console.log(result);
-
       this.result.set(result);
-
-      if (result.status === 'validated') this.manualCode.set('');
+      this.manualCode.set('');
     } catch (error: any) {
       this.errorMessage.set(error?.message ?? 'No se pudo validar el código.');
     } finally {

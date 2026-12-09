@@ -18,6 +18,10 @@ export class CouponService {
     return this._repository.update(id, request);
   }
 
+  remove(id: string): Promise<void> {
+    return this._repository.remove(id);
+  }
+
   async getWelcomeCoupon(): Promise<CouponDTO | null> {
     const coupons = await this._repository.getList();
     const now = new Date();

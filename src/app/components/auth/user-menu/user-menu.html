@@ -1,3 +1,5 @@
+<!-- <p-toast position="bottom-center" /> -->
+
 <button
   type="button"
   class="user-menu__trigger"
@@ -103,34 +105,6 @@
           Volver a la app
         </button>
       }
-    }
-
-    <button type="button" class="user-menu__logout" (click)="toggleRewards()">
-      <i class="pi pi-gift" aria-hidden="true"></i>
-      {{ showRewards() ? 'Ocultar recompensas' : 'Canjear puntos' }}
-    </button>
-
-    @if (showRewards()) {
-      <div class="user-menu__rewards">
-        @for (reward of rewards(); track reward.id) {
-          <div class="user-menu__reward">
-            <div class="user-menu__reward-info">
-              <span class="user-menu__reward-name">{{ reward.name }}</span>
-              <span class="user-menu__reward-cost">{{ reward.points_cost }} pts</span>
-            </div>
-            <button
-              type="button"
-              class="user-menu__redeem"
-              [disabled]="(points() ?? 0) < reward.points_cost || redeemingId() === reward.id"
-              (click)="redeem(reward)"
-            >
-              {{ redeemingId() === reward.id ? '...' : 'Canjear' }}
-            </button>
-          </div>
-        } @empty {
-          <span class="user-menu__empty">No hay recompensas disponibles.</span>
-        }
-      </div>
     }
 
     <button type="button" class="user-menu__logout" (click)="logout(popover)">

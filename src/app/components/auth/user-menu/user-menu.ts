@@ -19,9 +19,6 @@ export class UserMenu {
   user = input<any | null>(null);
   points = signal<number | null>(null);
   accessLinks = signal<AccessLink[]>([]);
-  rewards = signal<any[]>([]);
-  showRewards = signal(false);
-  redeemingId = signal<string | null>(null);
 
   isAdmin = computed(() => {
     const user = this.user();
@@ -57,8 +54,6 @@ export class UserMenu {
       } else {
         this.points.set(null);
         this.accessLinks.set([]);
-        this.rewards.set([]);
-        this.showRewards.set(false);
       }
     });
   }
@@ -85,35 +80,7 @@ export class UserMenu {
     }
   }
 
-  async toggleRewards(): Promise<void> {
-    const next = !this.showRewards();
-    this.showRewards.set(next);
 
-    if (next && this.rewards().length === 0) {
-      try {
-        this.rewards.set(await this.loyalty.getRewards());
-      } catch {
-        this.rewards.set([]);
-      }
-    }
-  }
-
-  async redeem(reward: any): Promise<void> {
-    const user = this.user();
-
-    if (!user?.id || this.redeemingId()) return;
-
-    this.redeemingId.set(reward.id);
-
-    try {
-      await this.loyalty.redeemReward(user.id, reward);
-      await this.loadPoints();
-    } catch {
-      // noop
-    } finally {
-      this.redeemingId.set(null);
-    }
-  }
 
   protected logout(popover: any): void {
     popover.hide();

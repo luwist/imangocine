@@ -81,7 +81,17 @@ export class Loyalty {
     return data;
   }
 
+  async remove(id: string): Promise<void> {
+    const { error } = await this._db.client.from('rewards').delete().eq('id', id);
+
+    if (error) throw new Error(error.message);
+  }
+
   async redeemReward(userId: string, reward: any): Promise<void> {
+    await this.redeemRewardForOrder(userId, reward, null);
+  }
+
+  async redeemRewardForOrder(userId: string, reward: any, orderId: string | null): Promise<void> {
     const balance = await this.getBalance(userId);
     const cost = Number(reward.points_cost ?? 0);
 
@@ -99,6 +109,7 @@ export class Loyalty {
 
     const { error: txError } = await this._db.client.from('loyalty_transactions').insert({
       user_id: userId,
+      order_id: orderId,
       points: -cost,
       type: 'redeemed',
     });

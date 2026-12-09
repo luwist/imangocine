@@ -63,12 +63,38 @@ export class PaymentStep {
   readonly creditInput = signal<number | null>(null);
   readonly creditError = signal<string | null>(null);
   readonly amountToPay = computed(() => this._checkoutSummary.total());
+  readonly pointsBalance = signal(0);
+  readonly rewards = signal<any[]>([]);
 
   readonly maxCredit = computed(
     () =>
       Math.round(Math.min(this.creditBalance(), this._checkoutSummary.amountBeforeCredit()) * 100) /
       100,
   );
+
+  readonly ticketRewards = computed(() => this.rewards().filter((r) => r.type === 'ticket' || (!r.product_id && !r.products)));
+  readonly activeTicketReward = this._checkoutSummary.redeemedTicketReward;
+  readonly pointsDiscount = this._checkoutSummary.pointsDiscount;
+  readonly pointsSpent = this._checkoutSummary.pointsSpent;
+  readonly pointsAvailable = computed(() => Math.max(0, this.pointsBalance() - this.pointsSpent() + Number(this.activeTicketReward()?.points_cost ?? 0)));
+
+  toggleTicketReward(reward: any): void {
+    if (this.activeTicketReward()?.id === reward.id) {
+      this._checkoutSummary.clearTicketReward();
+      this._applyCredit();
+      return;
+    }
+    if (this.pointsAvailable() < Number(reward.points_cost ?? 0)) {
+      this._messageService.add({ severity: 'warn', summary: 'Puntos insuficientes', detail: 'No te alcanzan los puntos para canjear esta entrada.' });
+      return;
+    }
+    const discount = this._checkoutSummary.applyTicketReward(reward);
+    if (discount <= 0) {
+      this._messageService.add({ severity: 'warn', summary: 'No se pudo canjear', detail: 'Seleccioná al menos una butaca para canjear una entrada.' });
+      return;
+    }
+    this._applyCredit();
+  }
 
   getFormControl(controlName: string) {
     return this.form.get(controlName);
@@ -125,6 +151,14 @@ export class PaymentStep {
     this.creditBalance.set(
       profile?.id ? await this._creditService.getBalance(profile.id).catch(() => 0) : 0,
     );
+    if (profile?.id) {
+      const [points, rewards] = await Promise.all([
+        this._loyaltyService.getBalance(profile.id).catch(() => 0),
+        this._loyaltyService.getRewards().catch(() => []),
+      ]);
+      this.pointsBalance.set(points);
+      this.rewards.set(rewards);
+    }
     this._applyCredit();
     this._checkoutSummary.setPaymentMethod(this.form.controls.paymentMethod.value);
 
@@ -203,6 +237,20 @@ export class PaymentStep {
     this._checkoutSummary.setPaymentMethod(paymentMethod);
 
     const state = this._checkoutSummary.snapshot;
+    const ownerId = profile?.id ?? state.userId;
+
+    const pointsSpent = this._checkoutSummary.pointsSpent();
+    if (pointsSpent > 0) {
+      if (!profile?.id) {
+        this._messageService.add({ severity: 'error', summary: 'Iniciá sesión', detail: 'Necesitás iniciar sesión para canjear puntos.' });
+        return false;
+      }
+      const balance = await this._loyaltyService.getBalance(profile.id).catch(() => -1);
+      if (balance < pointsSpent) {
+        this._messageService.add({ severity: 'error', summary: 'Puntos insuficientes', detail: 'No tenés puntos suficientes para los canjes seleccionados.' });
+        return false;
+      }
+    }
 
     if (!state.showtime?.id || !state.seats?.length) {
       this._messageService.add({
@@ -250,7 +298,7 @@ export class PaymentStep {
     }
 
     const order = await this._orderRepository.add({
-      user_id: state.userId,
+      user_id: ownerId,
       showtime_id: state.showtime.id,
       coupon_id: state.couponId ?? null,
       subtotal: this._checkoutSummary.subtotal(),
@@ -268,8 +316,8 @@ export class PaymentStep {
       await this._creditService.spend(profile.id, creditUsed, order.id);
     }
 
-    if (state.couponId && state.userId) {
-      await this._couponService.redeem(state.couponId, state.userId, order.id);
+    if (state.couponId && ownerId) {
+      await this._couponService.redeem(state.couponId, ownerId, order.id);
     }
 
     const seats = state.seats.map((seat: any) => ({
@@ -298,7 +346,7 @@ export class PaymentStep {
       const orderItems = state.food.map((entry: any) => ({
         order_id: order.id,
         combo_id: entry.combo.type === 'combo' ? entry.combo.id : null,
-        product_id: entry.combo.type === 'product' ? entry.combo.id : null,
+        product_id: entry.combo.type === 'product' ? (entry.combo.productId ?? entry.combo.id) : null,
         quantity: entry.quantity,
         unit_price: entry.combo.price,
       }));
@@ -307,6 +355,27 @@ export class PaymentStep {
     }
 
     if (profile?.id) {
+      const ticketReward = this._checkoutSummary.redeemedTicketReward();
+      if (ticketReward && this._checkoutSummary.pointsDiscount() > 0) {
+        try {
+          await this._loyaltyService.redeemRewardForOrder(profile.id, ticketReward, order.id);
+        } catch (error) {
+          console.error('No se pudo registrar el canje de la entrada', error);
+        }
+      }
+
+      for (const foodReward of this._checkoutSummary.redeemedFoodRewards()) {
+        try {
+          await this._loyaltyService.redeemRewardForOrder(
+            profile.id,
+            { id: foodReward.reward_id, points_cost: foodReward.points_cost },
+            order.id,
+          );
+        } catch (error) {
+          console.error('No se pudo registrar el canje de candy', error);
+        }
+      }
+
       try {
         await this._loyaltyService.earnFromOrder(profile.id, order.id, state.seats.length);
       } catch {

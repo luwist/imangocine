@@ -3,6 +3,8 @@ import { CreateProduct } from './create-product/create-product';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TableModule } from '@openng/optimus-ui/table';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
+import { DialogModule } from '@openng/optimus-ui/dialog';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { ActivityLog, Product } from '@app/services';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -24,6 +26,8 @@ const PRICE_FORMAT = new Intl.NumberFormat('es-AR', {
     SkeletonModule,
     ToggleSwitchModule,
     ToastModule,
+    DialogModule,
+    ButtonModule,
   ],
   providers: [MessageService],
   selector: 'app-products',
@@ -40,6 +44,9 @@ export class Products {
   skeletonRows = [1, 2, 3, 4, 5, 6];
   editingPriceId = signal<string | null>(null);
   priceDrafts = signal<Record<string, string>>({});
+  deleteDialogVisible = signal(false);
+  deleteTarget = signal<any | null>(null);
+  deleting = signal(false);
 
   async ngOnInit() {
     try {
@@ -140,6 +147,45 @@ export class Products {
         summary: 'Error',
         detail: 'No se pudo actualizar el precio. Intentá de nuevo.',
       });
+    }
+  }
+
+  requestDelete(product: any): void {
+    this.deleteTarget.set(product);
+    this.deleteDialogVisible.set(true);
+  }
+
+  closeDeleteDialog(): void {
+    this.deleteDialogVisible.set(false);
+    this.deleteTarget.set(null);
+  }
+
+  async confirmDelete(): Promise<void> {
+    const product = this.deleteTarget();
+    if (!product || this.deleting()) return;
+
+    this.deleting.set(true);
+    try {
+      await this._productRepository.remove(product.id);
+      this.products.update((products) => products.filter((item) => item.id !== product.id));
+      this._messageService.add({
+        severity: 'success',
+        summary: 'Producto eliminado',
+        detail: `"${product.name}" se eliminó correctamente.`,
+      });
+      this.closeDeleteDialog();
+    } catch (error: any) {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'No se pudo eliminar el producto',
+        detail:
+          typeof error?.message === 'string' && error.message
+            ? error.message
+            : 'Intentá de nuevo.',
+        life: 5000,
+      });
+    } finally {
+      this.deleting.set(false);
     }
   }
 }

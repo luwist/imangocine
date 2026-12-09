@@ -1,3 +1,5 @@
+<p-toast position="bottom-center" />
+
 <div class="container__header">
   <h1 class="container__title">Promociones</h1>
 
@@ -96,7 +98,10 @@
           <p-toggleswitch [ngModel]="coupon.is_active" (onChange)="toggleActive($event, coupon)" />
         </td>
         <td>
-          <button type="button" class="text-action" (click)="openEdit(coupon)">Editar</button>
+          <div class="promotions__actions">
+            <button type="button" class="text-action" (click)="openEdit(coupon)">Editar</button>
+            <button type="button" class="text-action" (click)="requestDelete(coupon)">Eliminar</button>
+          </div>
         </td>
       }
     </tr>
@@ -169,7 +174,26 @@
           optionLabel="label"
           optionValue="value"
           formControlName="kind"
-        />
+        >
+          <ng-template #dropdownicon>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16.6004 7.4585L11.1671 12.8918C10.5254 13.5335 9.47541 13.5335 8.83374 12.8918L3.40039 7.4585"
+                stroke="white"
+                stroke-width="1.25"
+                stroke-miterlimit="10"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </ng-template>
+        </p-select>
       </div>
 
       <div class="field">
@@ -202,7 +226,32 @@
       <div class="field">
         <label class="field__label">Desde</label>
 
-        <input type="date" pInputText formControlName="starts_at" />
+        <!-- <input type="date" pInputText formControlName="starts_at" /> -->
+
+        <input
+          pInputText
+          formControlName="starts_at"
+          pInputMask="99/99/9999"
+          placeholder="mm/dd/yyyy"
+        />
+
+        <!-- @if (
+          getRegisterFormControl('birthDate')?.invalid &&
+          (getRegisterFormControl('birthDate')?.touched ||
+            getRegisterFormControl('birthDate')?.dirty)
+        ) {
+          @if (getRegisterFormControl('birthDate')?.hasError('required')) {
+            <p class="field__error">El campo es obligatorio.</p>
+          }
+
+          @if (getRegisterFormControl('birthDate')?.hasError('invalidDate')) {
+            <p class="field__error">Ingresá una fecha válida.</p>
+          }
+
+          @if (getRegisterFormControl('birthDate')?.hasError('futureDate')) {
+            <p class="field__error">La fecha no puede ser futura.</p>
+          }
+        } -->
       </div>
 
       <div class="field">
@@ -239,3 +288,21 @@
     </div>
   </ng-template>
 </p-drawer>
+
+<p-dialog
+  header="Eliminar cupón"
+  [style]="{ width: 'min(420px, 92vw)' }"
+  [modal]="true"
+  [dismissableMask]="true"
+  [(visible)]="deleteDialogVisible"
+  (onHide)="closeDeleteDialog()"
+>
+  <p>¿Querés eliminar el cupón <strong>{{ deleteTarget()?.name }}</strong>? Esta acción no se puede deshacer.</p>
+
+  <ng-template #footer>
+    <button type="button" pButton [text]="true" (click)="closeDeleteDialog()">Cancelar</button>
+    <button type="button" pButton severity="danger" (click)="confirmDelete()" [disabled]="deleting()">
+      {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
+    </button>
+  </ng-template>
+</p-dialog>

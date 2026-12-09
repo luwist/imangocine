@@ -15,6 +15,9 @@ import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TableModule } from '@openng/optimus-ui/table';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
+import { ToastModule } from '@openng/optimus-ui/toast';
+import { DialogModule } from '@openng/optimus-ui/dialog';
+import { MessageService } from '@openng/optimus-ui/api';
 import { Loyalty as LoyaltyService, Product } from '@app/services';
 
 @Component({
@@ -30,7 +33,10 @@ import { Loyalty as LoyaltyService, Product } from '@app/services';
     SkeletonModule,
     TableModule,
     ToggleSwitchModule,
+    ToastModule,
+    DialogModule,
   ],
+  providers: [MessageService],
   selector: 'app-loyalty-admin',
   styleUrl: './loyalty.scss',
   templateUrl: './loyalty.html',
@@ -38,6 +44,7 @@ import { Loyalty as LoyaltyService, Product } from '@app/services';
 export class Loyalty implements OnInit {
   private readonly _loyaltyService = inject(LoyaltyService);
   private readonly _productService = inject(Product);
+  private readonly _messageService = inject(MessageService);
 
   readonly skeletonRows = [1, 2, 3, 4, 5, 6];
   readonly typeOptions = [
@@ -50,7 +57,9 @@ export class Loyalty implements OnInit {
   loading = signal(true);
   visible = signal(false);
   saving = signal(false);
-  error = signal<string | null>(null);
+  deleteDialogVisible = signal(false);
+  deleteTarget = signal<any | null>(null);
+  deleting = signal(false);
 
   form = new FormGroup(
     {
@@ -90,7 +99,6 @@ export class Loyalty implements OnInit {
   }
 
   openCreate() {
-    this.error.set(null);
     this.form.reset({
       id: null,
       name: '',
@@ -103,8 +111,7 @@ export class Loyalty implements OnInit {
   }
 
   openEdit(reward: any) {
-    this.error.set(null);
-    const type = reward.product_id ? 'product' : 'ticket';
+    const type = reward.type ?? (reward.product_id ? 'product' : 'ticket');
     this.form.setValue({
       id: reward.id,
       name: reward.name ?? '',
@@ -121,8 +128,8 @@ export class Loyalty implements OnInit {
   }
 
   typeLabel(reward: any): string {
-    if (reward.product_id || reward.products) return 'Producto de candy';
-    return 'Entrada gratis';
+    const type = reward.type ?? (reward.product_id || reward.products ? 'product' : 'ticket');
+    return type === 'product' ? 'Producto de candy' : 'Entrada gratis';
   }
 
   async onSubmit() {
@@ -132,7 +139,6 @@ export class Loyalty implements OnInit {
     }
 
     this.saving.set(true);
-    this.error.set(null);
 
     try {
       const value = this.form.getRawValue();
@@ -140,19 +146,38 @@ export class Loyalty implements OnInit {
         name: value.name,
         points_cost: value.points_cost!,
         is_active: value.is_active,
+        type: value.reward_type,
         product_id: value.reward_type === 'product' ? value.product_id : null,
       };
 
       if (value.id) {
         await this._loyaltyService.update(value.id, request);
+        this._messageService.add({
+          severity: 'success',
+          summary: 'Recompensa actualizada',
+          detail: 'Los cambios se guardaron correctamente.',
+        });
       } else {
         await this._loyaltyService.add(request);
+        this._messageService.add({
+          severity: 'success',
+          summary: 'Recompensa creada',
+          detail: 'La recompensa se creó correctamente.',
+        });
       }
 
       this.close();
       await this._loadRewards();
-    } catch {
-      this.error.set('No se pudo guardar la recompensa. Revisá los datos e intentá de nuevo.');
+    } catch (error: any) {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'No se pudo guardar la recompensa',
+        detail:
+          typeof error?.message === 'string' && error.message
+            ? error.message
+            : 'Revisá los datos e intentá de nuevo.',
+        life: 5000,
+      });
     } finally {
       this.saving.set(false);
     }
@@ -162,8 +187,55 @@ export class Loyalty implements OnInit {
     try {
       await this._loyaltyService.update(reward.id, { is_active: event.checked });
       await this._loadRewards();
-    } catch {
-      this.error.set('No se pudo cambiar el estado de la recompensa.');
+    } catch (error: any) {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'No se pudo cambiar el estado',
+        detail:
+          typeof error?.message === 'string' && error.message
+            ? error.message
+            : 'Intentá de nuevo.',
+        life: 5000,
+      });
+    }
+  }
+
+  requestDelete(reward: any): void {
+    this.deleteTarget.set(reward);
+    this.deleteDialogVisible.set(true);
+  }
+
+  closeDeleteDialog(): void {
+    this.deleteDialogVisible.set(false);
+    this.deleteTarget.set(null);
+  }
+
+  async confirmDelete(): Promise<void> {
+    const reward = this.deleteTarget();
+    if (!reward || this.deleting()) return;
+
+    this.deleting.set(true);
+    try {
+      await this._loyaltyService.remove(reward.id);
+      this.rewards.update((rewards) => rewards.filter((item) => item.id !== reward.id));
+      this._messageService.add({
+        severity: 'success',
+        summary: 'Recompensa eliminada',
+        detail: `"${reward.name}" se eliminó correctamente.`,
+      });
+      this.closeDeleteDialog();
+    } catch (error: any) {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'No se pudo eliminar la recompensa',
+        detail:
+          typeof error?.message === 'string' && error.message
+            ? error.message
+            : 'Puede tener canjes asociados.',
+        life: 5000,
+      });
+    } finally {
+      this.deleting.set(false);
     }
   }
 
@@ -176,8 +248,16 @@ export class Loyalty implements OnInit {
       ]);
       this.rewards.set(rewards);
       this.products.set(products);
-    } catch {
-      this.error.set('No se pudieron cargar las recompensas.');
+    } catch (error: any) {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'No se pudieron cargar las recompensas',
+        detail:
+          typeof error?.message === 'string' && error.message
+            ? error.message
+            : 'Intentá de nuevo.',
+        life: 5000,
+      });
       this.rewards.set([]);
       this.products.set([]);
     } finally {
@@ -188,8 +268,16 @@ export class Loyalty implements OnInit {
   private async _loadRewards() {
     try {
       this.rewards.set(await this._loyaltyService.getAllRewards());
-    } catch {
-      this.error.set('No se pudieron actualizar las recompensas.');
+    } catch (error: any) {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'No se pudieron actualizar las recompensas',
+        detail:
+          typeof error?.message === 'string' && error.message
+            ? error.message
+            : 'Intentá de nuevo.',
+        life: 5000,
+      });
     }
   }
 }

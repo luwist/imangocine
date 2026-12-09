@@ -17,4 +17,10 @@ export class MovieGenreRepository {
 
     return data;
   }
+
+  async removeByMovieId(movieId: string): Promise<void> {
+    const { error } = await this._db.client.from(this._tableName).delete().eq('movie_id', movieId);
+
+    if (error) throw new Error(error.message);
+  }
 }

@@ -4,9 +4,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { WaitlistEntryDTO } from '@app/dto';
 import { ShowtimeRepository } from '@app/repositories';
 import { CheckoutSummary, Showtime, Waitlist } from '@app/services';
+import { ToastModule } from '@openng/optimus-ui/toast';
+import { MessageService } from '@openng/optimus-ui/api';
 
 @Component({
-  imports: [CommonModule, NgClass, DatePipe],
+  imports: [CommonModule, NgClass, DatePipe, ToastModule],
+  providers: [MessageService],
   selector: 'app-showtime-step',
   styleUrl: './showtime-step.scss',
   templateUrl: './showtime-step.html',
@@ -18,6 +21,7 @@ export class ShowtimeStep implements OnInit {
   private readonly _showtimeRepository = inject(ShowtimeRepository);
   private readonly _checkoutSummaryService = inject(CheckoutSummary);
   private readonly _waitlistService = inject(Waitlist);
+  private readonly _messageService = inject(MessageService);
 
   protected readonly showtimes = signal<any[]>([]);
   protected readonly soldOutIds = signal<Set<string>>(new Set());
@@ -72,10 +76,14 @@ export class ShowtimeStep implements OnInit {
 
   onSelectedTime(showtime: any, index: number): void {
     if (this.isSoldOut(showtime.id)) {
-      this.waitlistMessage.set(
-        'Esta función está agotada. Sumate a la lista de espera para recibir un turno.',
-      );
-
+      const message = 'Esta función está agotada. Sumate a la lista de espera para recibir un turno.';
+      this.waitlistMessage.set(message);
+      this._messageService.add({
+        severity: 'warn',
+        summary: 'Función agotada',
+        detail: message,
+        life: 4000,
+      });
       return;
     }
 
@@ -106,17 +114,34 @@ export class ShowtimeStep implements OnInit {
           entries.filter((item) => item.showtime_id !== showtime.id),
         );
         this.waitlistMessage.set('Saliste de la lista de espera.');
+        this._messageService.add({
+          severity: 'info',
+          summary: 'Lista de espera',
+          detail: 'Saliste de la lista de espera.',
+          life: 3500,
+        });
       } else {
         await this._waitlistService.join(showtime.id);
         this.waitlistEntries.set(await this._waitlistService.mine());
-        this.waitlistMessage.set(
-          'Te anotaste en la lista de espera. Te avisaremos cuando se libere una butaca.',
-        );
+        const message = 'Te anotaste en la lista de espera. Te avisaremos cuando se libere una butaca.';
+        this.waitlistMessage.set(message);
+        this._messageService.add({
+          severity: 'success',
+          summary: 'Lista de espera',
+          detail: message,
+          life: 4500,
+        });
       }
     } catch (error) {
-      this.waitlistMessage.set(
-        error instanceof Error ? error.message : 'No se pudo actualizar la lista de espera.',
-      );
+      const detail =
+        error instanceof Error ? error.message : 'No se pudo actualizar la lista de espera.';
+      this.waitlistMessage.set(detail);
+      this._messageService.add({
+        severity: 'error',
+        summary: 'No se pudo actualizar la lista de espera',
+        detail,
+        life: 5000,
+      });
     } finally {
       this.joiningId.set(null);
     }

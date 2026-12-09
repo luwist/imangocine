@@ -15,8 +15,12 @@ import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TableModule } from '@openng/optimus-ui/table';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
+import { ToastModule } from '@openng/optimus-ui/toast';
+import { DialogModule } from '@openng/optimus-ui/dialog';
+import { MessageService } from '@openng/optimus-ui/api';
 import { CouponDTO, CouponKind, CouponRequestDTO } from '@app/dto';
 import { CouponService } from '@app/services';
+import { InputMaskModule } from '@openng/optimus-ui/inputmask';
 
 @Component({
   imports: [
@@ -27,17 +31,22 @@ import { CouponService } from '@app/services';
     Drawer,
     InputNumberModule,
     InputTextModule,
+    InputMaskModule,
     SelectModule,
     SkeletonModule,
     TableModule,
     ToggleSwitchModule,
+    ToastModule,
+    DialogModule,
   ],
+  providers: [MessageService],
   selector: 'app-promotions',
   styleUrl: './promotions.scss',
   templateUrl: './promotions.html',
 })
 export class Promotions implements OnInit {
   private readonly _couponService = inject(CouponService);
+  private readonly _messageService = inject(MessageService);
 
   readonly kindOptions: { label: string; value: CouponKind }[] = [
     { label: 'Primera compra', value: 'first_purchase' },
@@ -53,6 +62,9 @@ export class Promotions implements OnInit {
   saving = signal(false);
   savingFirstPurchase = signal(false);
   error = signal<string | null>(null);
+  deleteDialogVisible = signal(false);
+  deleteTarget = signal<CouponDTO | null>(null);
+  deleting = signal(false);
 
   firstPurchaseForm = new FormGroup({
     discountPercent: new FormControl<number | null>(20, [
@@ -228,6 +240,45 @@ export class Promotions implements OnInit {
       await this._load();
     } catch {
       this.error.set('No se pudo cambiar el estado del cupón.');
+    }
+  }
+
+  requestDelete(coupon: CouponDTO) {
+    this.deleteTarget.set(coupon);
+    this.deleteDialogVisible.set(true);
+  }
+
+  closeDeleteDialog() {
+    this.deleteDialogVisible.set(false);
+    this.deleteTarget.set(null);
+  }
+
+  async confirmDelete() {
+    const coupon = this.deleteTarget();
+    if (!coupon || this.deleting()) return;
+
+    this.deleting.set(true);
+    try {
+      await this._couponService.remove(coupon.id);
+      this.coupons.update((coupons) => coupons.filter((item) => item.id !== coupon.id));
+      this._messageService.add({
+        severity: 'success',
+        summary: 'Cupón eliminado',
+        detail: `"${coupon.name}" se eliminó correctamente.`,
+      });
+      this.closeDeleteDialog();
+    } catch (error: any) {
+      this._messageService.add({
+        severity: 'error',
+        summary: 'No se pudo eliminar el cupón',
+        detail:
+          typeof error?.message === 'string' && error.message
+            ? error.message
+            : 'Puede tener canjes asociados.',
+        life: 5000,
+      });
+    } finally {
+      this.deleting.set(false);
     }
   }
 

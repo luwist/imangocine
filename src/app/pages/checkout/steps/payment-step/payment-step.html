@@ -116,6 +116,33 @@
     </div>
   }
 
+  @if (ticketRewards().length > 0) {
+    <div class="credit-payment">
+      <div class="credit-payment__header">
+        <span class="credit-payment__toggle">Canjear entrada con puntos</span>
+        <span class="credit-payment__balance">Disponibles: {{ pointsAvailable() }} pts</span>
+      </div>
+      <p class="credit-payment__hint">Canjeás 1 entrada (la más barata del pedido). La comida se paga normal.</p>
+      <div class="loyalty-ticket-rewards">
+        @for (reward of ticketRewards(); track reward.id) {
+          <button
+            type="button"
+            class="loyalty-ticket-rewards__btn"
+            [class.loyalty-ticket-rewards__btn--active]="activeTicketReward()?.id === reward.id"
+            [disabled]="activeTicketReward()?.id !== reward.id && pointsAvailable() < reward.points_cost"
+            (click)="toggleTicketReward(reward)"
+          >
+            <span>{{ reward.name }}</span>
+            <span>{{ reward.points_cost }} pts</span>
+          </button>
+        }
+      </div>
+      @if (activeTicketReward()) {
+        <p class="credit-payment__hint">Se descuenta 1 entrada ({{ pointsDiscount() | currency: 'ARS' }}). Los puntos se restan al confirmar.</p>
+      }
+    </div>
+  }
+
   @if (showRegistrationBanner()) {
     <div class="registration-banner">
       <svg

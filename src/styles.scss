@@ -24,6 +24,16 @@ body {
   }
 }
 
+input::placeholder,
+textarea::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+  opacity: 1;
+}
+
+.p-placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
 .fields {
   display: flex;
   flex-direction: column;

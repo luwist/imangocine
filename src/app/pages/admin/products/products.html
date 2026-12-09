@@ -13,6 +13,7 @@
       <th>Categoría</th>
       <th>Precio</th>
       <th>Estado</th>
+      <th></th>
     </tr>
   </ng-template>
 
@@ -28,7 +29,7 @@
         <td><p-skeleton width="70px" height="16px" borderRadius="50px" /></td>
         <td><p-skeleton width="110px" height="16px" borderRadius="50px" /></td>
         <td><p-skeleton width="40px" height="16px" borderRadius="50px" /></td>
-        <td><p-skeleton width="160px" height="16px" borderRadius="50px" /></td>
+        <td><p-skeleton width="60px" height="16px" borderRadius="50px" /></td>
       } @else {
         <td>
           <div class="product__info">
@@ -71,7 +72,30 @@
             (onChange)="onChange($event, product)"
           />
         </td>
+        <td>
+          <button type="button" class="text-action" (click)="requestDelete(product)">Eliminar</button>
+        </td>
       }
     </tr>
   </ng-template>
 </p-table>
+
+<p-dialog
+  header="Eliminar producto"
+  [style]="{ width: 'min(420px, 92vw)' }"
+  [modal]="true"
+  [dismissableMask]="true"
+  [(visible)]="deleteDialogVisible"
+  (onHide)="closeDeleteDialog()"
+>
+  <p>
+    ¿Querés eliminar <strong>{{ deleteTarget()?.name }}</strong>? Esta acción no se puede deshacer.
+  </p>
+
+  <ng-template #footer>
+    <button type="button" pButton [text]="true" (click)="closeDeleteDialog()">Cancelar</button>
+    <button type="button" pButton severity="danger" (click)="confirmDelete()" [disabled]="deleting()">
+      {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
+    </button>
+  </ng-template>
+</p-dialog>

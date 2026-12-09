@@ -44,6 +44,12 @@ export class CouponRepository {
     return data;
   }
 
+  async remove(id: string): Promise<void> {
+    const { error } = await this._db.client.from(this._tableName).delete().eq('id', id);
+
+    if (error) throw new Error(error.message);
+  }
+
   async getRedeemedCouponIds(userId: string): Promise<string[]> {
     const { data, error } = await this._db.client
       .from(this._redemptionsTable)

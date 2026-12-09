@@ -46,4 +46,10 @@ export class User {
 
     return data;
   }
+
+  async remove(id: string): Promise<void> {
+    const { error } = await this._db.client.from(this._tableName).delete().eq('id', id);
+
+    if (error) throw new Error(error.message);
+  }
 }

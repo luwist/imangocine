@@ -79,7 +79,7 @@
         </div>
 
         <div class="detail__actions">
-          <button type="button" class="detail__cta" (click)="onBuyTicket()">
+          <button type="button" class="detail__cta" (click)="onBuyTicket()" [disabled]="isAgeBlocked()">
             Ver horarios
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6" />
@@ -87,6 +87,12 @@
           </button>
           <a class="detail__secondary" routerLink="/">Volver al inicio</a>
         </div>
+
+        @if (isAgeBlocked()) {
+          <p class="detail__age-warning" role="alert">
+            Película solo para mayores de 18 años. Para comprar entradas necesitás iniciar sesión con una cuenta que acredite tu edad.
+          </p>
+        }
       </div>
 
       <figure class="detail__poster-wrap">

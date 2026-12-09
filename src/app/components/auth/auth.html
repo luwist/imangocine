@@ -85,9 +85,22 @@
     </div>
   </ng-template>
 
-  @if (view() === 'login') {
+      @if (view() === 'login') {
     <div class="drawer__body">
       <p class="drawer__greeting">¡Hola! Qué bueno verte por acá.</p>
+
+      @if (showTestUsers) {
+        <div class="test-users">
+          <p class="test-users__label">Usuarios de prueba</p>
+          <div class="test-users__list">
+            @for (user of testUsers; track user.email) {
+              <button type="button" class="test-users__chip" (click)="fillTestUser(user)">
+                {{ user.label }}
+              </button>
+            }
+          </div>
+        </div>
+      }
 
       <form class="fields" [formGroup]="loginForm">
         <div class="field">

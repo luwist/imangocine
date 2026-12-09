@@ -101,10 +101,10 @@
           <h2 class="scan__result-title">
             @switch (result.status) {
               @case ('validated') {
-                {{ mode() === 'tickets' ? 'Entradas validadas' : 'Candy entregado' }}
+                {{ mode() === 'tickets' ? 'Entrada validada correctamente' : 'Candy entregado correctamente' }}
               }
               @case ('already') {
-                {{ mode() === 'tickets' ? 'Entradas ya validadas' : 'Candy ya entregado' }}
+                {{ mode() === 'tickets' ? 'Esta entrada ya se escaneó' : 'Este candy ya se entregó' }}
               }
               @case ('cancelled') {
                 Orden cancelada
@@ -132,39 +132,56 @@
             <span class="scan__detail-label">Sala</span>
             <span>{{ result.order.showtimes?.rooms?.name ?? '—' }}</span>
           </div>
-          <div class="scan__detail">
-            <span class="scan__detail-label">Total</span>
-            <span>${{ result.order.total }}</span>
-          </div>
         </div>
 
-        @if (result.order.tickets?.length) {
-          <div class="scan__group">
-            <span class="scan__detail-label">Butacas</span>
-            <div class="scan__chips">
-              @for (ticket of result.order.tickets; track ticket.id) {
-                <span class="scan__chip">{{ ticket.seat_code }}</span>
-              }
+        @if (mode() === 'tickets') {
+          @if (result.order.tickets?.length) {
+            <div class="scan__group">
+              <span class="scan__detail-label">Butacas</span>
+              <div class="scan__chips">
+                @for (ticket of result.order.tickets; track ticket.id) {
+                  <span class="scan__chip">{{ ticket.seat_code }}</span>
+                }
+              </div>
             </div>
-          </div>
-        }
-
-        @if (result.order.order_items?.length) {
-          <div class="scan__group">
-            <span class="scan__detail-label">Productos</span>
-            <ul class="scan__items">
-              @for (item of result.order.order_items; track item.id) {
-                <li>
-                  {{ item.products?.name ?? item.combos?.name ?? 'Ítem' }}
-                  <span>x{{ item.quantity }}</span>
-                </li>
-              }
-            </ul>
-          </div>
+          }
+        } @else {
+          @if (result.order.order_items?.length) {
+            <div class="scan__group">
+              <span class="scan__detail-label">Productos a entregar</span>
+              <ul class="scan__items">
+                @for (item of result.order.order_items; track item.id) {
+                  <li>
+                    {{ item.products?.name ?? item.combos?.name ?? 'Ítem' }}
+                    <span>x{{ item.quantity }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <p class="scan__hint">Esta orden no tiene productos de candy.</p>
+          }
         }
       } @else {
         <p class="scan__hint">Revisá el código e intentá de nuevo.</p>
       }
+
+      <p class="scan__hint">
+        @switch (result.status) {
+          @case ('validated') {
+            {{ mode() === 'tickets' ? 'Se registró el ingreso de las entradas.' : 'Se registró la entrega del candy.' }}
+          }
+          @case ('already') {
+            {{ mode() === 'tickets' ? 'Esta entrada ya estaba validada.' : 'Este candy ya estaba entregado.' }}
+          }
+          @case ('cancelled') {
+            Esta orden está cancelada. No se puede validar.
+          }
+          @default {
+            No existe una orden con ese código.
+          }
+        }
+      </p>
     </article>
   }
 </section>

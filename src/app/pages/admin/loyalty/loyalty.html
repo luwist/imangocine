@@ -1,23 +1,34 @@
+<p-toast position="bottom-center" />
+
 <div class="container__header">
   <h1 class="container__title">Fidelización</h1>
 
   <button type="button" pButton (click)="openCreate()">
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M5 10H15" stroke="white" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M10 15V5" stroke="white" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+      <path
+        d="M5 10H15"
+        stroke="white"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M10 15V5"
+        stroke="white"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
     </svg>
     Nueva recompensa
   </button>
 </div>
 
-@if (error()) {
-  <p class="field__error loyalty__error">{{ error() }}</p>
-}
-
 <section class="loyalty__intro">
   <h2 class="loyalty__intro-title">Configuración de recompensas</h2>
   <p class="loyalty__intro-text">
-    Definí cuántos puntos cuesta cada recompensa. Los usuarios ganan 5 puntos por cada entrada comprada y pueden canjearlos por entradas gratis o productos del candy.
+    Definí cuántos puntos cuesta cada recompensa. Los usuarios ganan 5 puntos por cada entrada
+    comprada y pueden canjearlos por entradas gratis o productos del candy.
   </p>
 </section>
 
@@ -51,7 +62,10 @@
           <p-toggleswitch [ngModel]="reward.is_active" (onChange)="toggleActive($event, reward)" />
         </td>
         <td>
-          <button type="button" class="text-action" (click)="openEdit(reward)">Editar</button>
+          <div class="loyalty__actions">
+            <button type="button" class="text-action" (click)="openEdit(reward)">Editar</button>
+            <button type="button" class="text-action" (click)="requestDelete(reward)">Eliminar</button>
+          </div>
         </td>
       }
     </tr>
@@ -61,12 +75,26 @@
 <p-drawer [(visible)]="visible" [closable]="false" position="right">
   <ng-template #header>
     <div class="drawer__header">
-      <span class="drawer__title">{{ getFormControl('id')?.value ? 'Editar recompensa' : 'Nueva recompensa' }}</span>
+      <span class="drawer__title">{{
+        getFormControl('id')?.value ? 'Editar recompensa' : 'Nueva recompensa'
+      }}</span>
 
       <p-button styleClass="p-button-icon-only" variant="text" [rounded]="true" (onClick)="close()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16.776 8.288 8.29 16.773c-.29.29-.77.29-1.06 0a.756.756 0 0 1 0-1.06l8.485-8.486c.29-.29.77-.29 1.06 0s.29.77 0 1.06" fill="#fff" />
-          <path d="M16.776 16.773a.756.756 0 0 1-1.061 0L7.23 8.288a.755.755 0 0 1 0-1.061c.29-.29.77-.29 1.06 0l8.486 8.485c.29.29.29.771 0 1.06" fill="#fff" />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M16.776 8.288 8.29 16.773c-.29.29-.77.29-1.06 0a.756.756 0 0 1 0-1.06l8.485-8.486c.29-.29.77-.29 1.06 0s.29.77 0 1.06"
+            fill="#fff"
+          />
+          <path
+            d="M16.776 16.773a.756.756 0 0 1-1.061 0L7.23 8.288a.755.755 0 0 1 0-1.061c.29-.29.77-.29 1.06 0l8.486 8.485c.29.29.29.771 0 1.06"
+            fill="#fff"
+          />
         </svg>
       </p-button>
     </div>
@@ -76,7 +104,10 @@
     <div class="field">
       <label class="field__label">Nombre</label>
       <input pInputText placeholder="Ej: Entrada gratis" formControlName="name" />
-      @if (getFormControl('name')?.invalid && (getFormControl('name')?.touched || getFormControl('name')?.dirty)) {
+      @if (
+        getFormControl('name')?.invalid &&
+        (getFormControl('name')?.touched || getFormControl('name')?.dirty)
+      ) {
         <p class="field__error">El nombre es obligatorio.</p>
       }
     </div>
@@ -89,13 +120,35 @@
           optionLabel="label"
           optionValue="value"
           formControlName="reward_type"
-        />
+        >
+          <ng-template #dropdownicon>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16.6004 7.4585L11.1671 12.8918C10.5254 13.5335 9.47541 13.5335 8.83374 12.8918L3.40039 7.4585"
+                stroke="white"
+                stroke-width="1.25"
+                stroke-miterlimit="10"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </ng-template>
+        </p-select>
       </div>
 
       <div class="field">
         <label class="field__label">Costo en puntos</label>
         <p-inputnumber formControlName="points_cost" [min]="1" placeholder="500" />
-        @if (getFormControl('points_cost')?.invalid && (getFormControl('points_cost')?.touched || getFormControl('points_cost')?.dirty)) {
+        @if (
+          getFormControl('points_cost')?.invalid &&
+          (getFormControl('points_cost')?.touched || getFormControl('points_cost')?.dirty)
+        ) {
           <p class="field__error">Ingresá un costo mayor a 0.</p>
         }
       </div>
@@ -111,7 +164,26 @@
           placeholder="Seleccionar producto"
           formControlName="product_id"
           [showClear]="true"
-        />
+        >
+          <ng-template #dropdownicon>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16.6004 7.4585L11.1671 12.8918C10.5254 13.5335 9.47541 13.5335 8.83374 12.8918L3.40039 7.4585"
+                stroke="white"
+                stroke-width="1.25"
+                stroke-miterlimit="10"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </ng-template>
+        </p-select>
         @if (form.hasError('productRequired') && (form.touched || form.dirty)) {
           <p class="field__error">Seleccioná un producto para esta recompensa.</p>
         }
@@ -123,17 +195,40 @@
       Recompensa activa
     </label>
 
-    @if (error()) {
-      <p class="field__error">{{ error() }}</p>
-    }
   </form>
 
   <ng-template #footer>
     <div class="drawer__footer">
-      <button type="button" pButton [text]="true" class="drawer__button" (click)="close()">Cancelar</button>
-      <button type="button" pButton class="drawer__button" (click)="onSubmit()" [disabled]="saving()">
+      <button type="button" pButton [text]="true" class="drawer__button" (click)="close()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        pButton
+        class="drawer__button"
+        (click)="onSubmit()"
+        [disabled]="saving()"
+      >
         {{ saving() ? 'Guardando...' : 'Guardar' }}
       </button>
     </div>
   </ng-template>
 </p-drawer>
+
+<p-dialog
+  header="Eliminar recompensa"
+  [style]="{ width: 'min(420px, 92vw)' }"
+  [modal]="true"
+  [dismissableMask]="true"
+  [(visible)]="deleteDialogVisible"
+  (onHide)="closeDeleteDialog()"
+>
+  <p>¿Querés eliminar la recompensa <strong>{{ deleteTarget()?.name }}</strong>? Esta acción no se puede deshacer.</p>
+
+  <ng-template #footer>
+    <button type="button" pButton [text]="true" (click)="closeDeleteDialog()">Cancelar</button>
+    <button type="button" pButton severity="danger" (click)="confirmDelete()" [disabled]="deleting()">
+      {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
+    </button>
+  </ng-template>
+</p-dialog>

@@ -102,3 +102,33 @@
     line-height: 1.5;
   }
 }
+
+.loyalty-ticket-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid #2f4a6b;
+    border-radius: 10px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+
+    &--active {
+      border-color: #1d51fe;
+      background: rgba(29, 81, 254, 0.2);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

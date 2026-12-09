@@ -14,6 +14,9 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TableModule } from '@openng/optimus-ui/table';
+import { DialogModule } from '@openng/optimus-ui/dialog';
+import { ToastModule } from '@openng/optimus-ui/toast';
+import { MessageService } from '@openng/optimus-ui/api';
 import { AvatarUploader } from '@app/components/ui';
 import { ADMIN_SECTIONS, AdminSection, EUserRole } from '@app/enums';
 import { AuthService, EyeColor, Role as RoleService, Supabase, User } from '@app/services';
@@ -34,7 +37,10 @@ type EmployeesTab = 'employees' | 'roles';
     SkeletonModule,
     TableModule,
     AvatarUploader,
+    DialogModule,
+    ToastModule,
   ],
+  providers: [MessageService],
   selector: 'app-employees',
   styleUrl: './employees.scss',
   templateUrl: './employees.html',
@@ -45,6 +51,7 @@ export class Employees implements OnInit {
   private readonly _eyeColorService = inject(EyeColor);
   private readonly _supabaseService = inject(Supabase);
   private readonly _roleService = inject(RoleService);
+  private readonly _messageService = inject(MessageService);
 
   readonly bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
   readonly adminSections = ADMIN_SECTIONS;
@@ -69,6 +76,10 @@ export class Employees implements OnInit {
     ...this.roles().map((role) => ({ id: role.id as string, name: role.name as string })),
   ]);
   readonly roleSelectOverlayOptions = { baseZIndex: 2000 };
+  readonly deleteDialogVisible = signal(false);
+  readonly deleteTarget = signal<any | null>(null);
+  readonly deleteKind = signal<'employee' | 'role'>('employee');
+  readonly deleting = signal(false);
 
   readonly form = new FormGroup({
     avatar: new FormControl<File | null>(null, Validators.required),
@@ -203,14 +214,61 @@ export class Employees implements OnInit {
     }
   }
 
-  async deleteRole(role: any): Promise<void> {
-    if (!window.confirm(`¿Eliminar el rol "${role.name}"?`)) return;
+  requestDeleteRole(role: any): void {
+    this.deleteKind.set('role');
+    this.deleteTarget.set(role);
+    this.deleteDialogVisible.set(true);
+  }
 
+  requestDeleteEmployee(employee: any): void {
+    this.deleteKind.set('employee');
+    this.deleteTarget.set(employee);
+    this.deleteDialogVisible.set(true);
+  }
+
+  closeDeleteDialog(): void {
+    this.deleteDialogVisible.set(false);
+    this.deleteTarget.set(null);
+  }
+
+  async confirmDelete(): Promise<void> {
+    const target = this.deleteTarget();
+    if (!target || this.deleting()) return;
+
+    this.deleting.set(true);
     try {
-      await this._roleService.remove(role.id);
-      await Promise.all([this._loadRoles(), this._load()]);
-    } catch {
-      this.error.set('No se pudo eliminar el rol. Intentá de nuevo.');
+      if (this.deleteKind() === 'role') {
+        await this._roleService.remove(target.id);
+        await Promise.all([this._loadRoles(), this._load()]);
+        this._messageService.add({
+          severity: 'success',
+          summary: 'Rol eliminado',
+          detail: `"${target.name}" se eliminó correctamente.`,
+        });
+      } else {
+        const name = `${target.first_name ?? ''} ${target.last_name ?? ''}`.trim() || target.email;
+        await this._userService.remove(target.id);
+        this.employees.update((list) => list.filter((item) => item.id !== target.id));
+        this._messageService.add({
+          severity: 'success',
+          summary: 'Empleado eliminado',
+          detail: `"${name}" se eliminó correctamente.`,
+        });
+      }
+      this.closeDeleteDialog();
+    } catch (error: any) {
+      const subject = this.deleteKind() === 'role' ? 'el rol' : 'el empleado';
+      this._messageService.add({
+        severity: 'error',
+        summary: `No se pudo eliminar ${subject}`,
+        detail:
+          typeof error?.message === 'string' && error.message
+            ? error.message
+            : 'Intentá de nuevo.',
+        life: 5000,
+      });
+    } finally {
+      this.deleting.set(false);
     }
   }
 

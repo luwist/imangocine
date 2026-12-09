@@ -148,10 +148,6 @@ export class Order {
       .select()
       .maybeSingle();
 
-    console.log('VALIDATE BY CODE');
-    console.log(data);
-    console.log(error);
-
     if (error) throw new Error(`Failed to validate order: ${error.message}`);
 
     if (data) {
@@ -161,9 +157,17 @@ export class Order {
         { orderId: order.id, orderCode: order.code, mode },
         userId,
       );
+
+      return { status: 'validated', order: { ...order, ...data } };
     }
 
-    return { status: data ? 'validated' : 'already', order: { ...order, ...data } };
+    const current = await this.getByCode(code);
+
+    if (!current?.[timestampField]) {
+      throw new Error('No se pudo registrar la validación. Verificá permisos del empleado.');
+    }
+
+    return { status: 'already', order: current };
   }
 
   cancellationBlocker(order: any): string | null {

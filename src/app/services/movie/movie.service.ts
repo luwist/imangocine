@@ -48,6 +48,11 @@ export class MovieService {
     return MovieMapper.toDto(created);
   }
 
+  async remove(id: string): Promise<void> {
+    await this._movieGenreRepository.removeByMovieId(id);
+    await this._movieRepository.remove(id);
+  }
+
   private async _addGenres(movieId: string, genreIds: string[]): Promise<void> {
     if (!genreIds.length) return;
 

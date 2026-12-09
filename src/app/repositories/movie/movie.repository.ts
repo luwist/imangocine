@@ -41,18 +41,46 @@ export class MovieRepository {
   }
 
   async getTopSelling(limit = 3): Promise<any[]> {
-    const today = new Date().toISOString().slice(0, 10);
+    const { data: ranked } = await this._db.client
+      .from('v_top_selling_movies')
+      .select('id')
+      .limit(limit);
 
-    const { data, error } = await this._db.client
+    if ((ranked?.length ?? 0) > 0) {
+      const ids = ranked!.map((row: any) => row.id);
+      const { data: movies } = await this._db.client
+        .from(this._tableName)
+        .select('*, genres(id, name)')
+        .in('id', ids);
+
+      if (movies?.length) {
+        const byId = new Map(movies.map((movie: any) => [movie.id, movie]));
+        const ordered = ids.map((id: string) => byId.get(id)).filter(Boolean);
+        if (ordered.length) return ordered;
+      }
+    }
+
+    const { data: showing, error: showingError } = await this._db.client
+      .from(this._tableName)
+      .select('*, genres(id, name)')
+      .eq('is_active', true)
+      .in('status', ['SHOWING_NOW', 'PRESALE'])
+      .order('released', { ascending: false })
+      .limit(limit);
+
+    if (showingError) throw new Error(showingError.message);
+    if ((showing?.length ?? 0) > 0) return showing ?? [];
+
+    const { data: fallback, error: fallbackError } = await this._db.client
       .from(this._tableName)
       .select('*, genres(id, name)')
       .eq('is_active', true)
       .order('released', { ascending: false })
       .limit(limit);
 
-    if (error) throw new Error(error.message);
+    if (fallbackError) throw new Error(fallbackError.message);
 
-    return data ?? [];
+    return fallback ?? [];
   }
 
   async getById(id: string): Promise<MovieResponseDTO | null> {
@@ -77,5 +105,11 @@ export class MovieRepository {
     if (error) throw new Error(`Failed to create movie: ${error.message}`);
 
     return data;
+  }
+
+  async remove(id: string): Promise<void> {
+    const { error } = await this._db.client.from(this._tableName).delete().eq('id', id);
+
+    if (error) throw new Error(error.message);
   }
 }

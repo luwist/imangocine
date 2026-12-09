@@ -20,6 +20,8 @@ export class Summary {
   readonly discountAmount = this._summary.discountAmount;
   readonly creditUsed = this._summary.creditUsed;
   readonly couponName = this._summary.couponName;
+  readonly pointsDiscount = this._summary.pointsDiscount;
+  readonly redeemedTicketReward = this._summary.redeemedTicketReward;
   readonly total = this._summary.total;
   readonly paymentMethod = this._summary.paymentMethod;
   readonly paymentMethodLabel = computed(() => {

@@ -14,29 +14,33 @@ export class SessionId {
   }
 
   async get() {
-    await this._ensureAccessToken();
-
-    if (this._cachedId) return this._cachedId;
-
     const {
       data: { session },
     } = await this._db.client.auth.getSession();
 
+    this._accessToken = session?.access_token ?? null;
+
     const user = session?.user ?? null;
 
-    this._cachedId = user ? user.id : await this._getOrCreateGuestId();
+    if (user && !user.is_anonymous) {
+      this._cachedId = user.id;
+      return this._cachedId;
+    }
 
-    await this._ensureAccessToken();
+    const guestId = sessionStorage.getItem(GUEST_SESSION_KEY);
 
-    return this._cachedId;
-  }
+    if (this._cachedId && this._cachedId === guestId) return this._cachedId;
+    if (guestId) {
+      this._cachedId = guestId;
+      return this._cachedId;
+    }
 
-  private async _ensureAccessToken(): Promise<void> {
-    if (this._accessToken) return;
+    this._cachedId = await this._getOrCreateGuestId();
 
     const { data } = await this._db.client.auth.getSession();
+    this._accessToken = data.session?.access_token ?? this._accessToken;
 
-    this._accessToken = data.session?.access_token ?? null;
+    return this._cachedId;
   }
 
   private async _getOrCreateGuestId() {

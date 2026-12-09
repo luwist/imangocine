@@ -51,6 +51,21 @@ export class MovieDetail implements OnInit {
     return Number(this.movie()?.rating ?? 0);
   });
 
+  isAdultOnly = computed(() => Number(this.movie()?.age_restriction ?? 0) >= 18);
+
+  isAgeBlocked = computed(() => {
+    if (!this.isAdultOnly()) return false;
+    const user = this.currentUser();
+    if (!user?.birth_date) return true;
+    const birth = new Date(user.birth_date);
+    if (Number.isNaN(birth.getTime())) return true;
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+    return age < 18;
+  });
+
   reviewForm = new FormGroup({
     rating: new FormControl<number>(0, {
       nonNullable: true,
@@ -113,7 +128,7 @@ export class MovieDetail implements OnInit {
 
   async onBuyTicket() {
     const movie = this.movie();
-    if (!movie) return;
+    if (!movie || this.isAgeBlocked()) return;
 
     await this._router.navigate(['checkout', 'showtime'], {
       queryParams: { movie: movie.id },
