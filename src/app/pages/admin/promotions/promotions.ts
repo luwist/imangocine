@@ -98,7 +98,7 @@ export class Promotions implements OnInit {
         const kind = group.get('kind')?.value;
         const age = group.get('older_than_age')?.value;
 
-        if (kind === 'AGE_OVER' && (age === null || age <= 0)) return { ageRequired: true };
+        if (kind === 'age_based' && (age === null || age <= 0)) return { ageRequired: true };
 
         return null;
       },
@@ -171,7 +171,7 @@ export class Promotions implements OnInit {
 
     try {
       const { id, ...values } = this.form.getRawValue();
-      const request: CouponRequestDTO = {
+      const request: any = {
         name: values.name,
         code: values.code,
         kind: values.kind,
@@ -209,7 +209,7 @@ export class Promotions implements OnInit {
     try {
       const discountPercent = this.firstPurchaseForm.controls.discountPercent.value!;
       const current = this.coupons().find((coupon) => coupon.kind === 'first_purchase');
-      const request: CouponRequestDTO = {
+      const request: any = {
         name: 'Cupón de bienvenida',
         code: current?.code ?? `BIENVENIDA${discountPercent}`,
         kind: 'first_purchase',

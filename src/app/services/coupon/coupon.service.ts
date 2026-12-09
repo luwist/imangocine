@@ -57,8 +57,14 @@ export class CouponService {
       switch (coupon.kind) {
         case 'first_purchase':
           return !hasOrders && !redeemedIds.includes(coupon.id);
-        case 'age_based':
-          return age !== null && coupon.older_than_age !== null && age > coupon.older_than_age;
+        case 'age_based': {
+          if (age === null) return false;
+
+          const meetsMin = coupon.min_age === null || age >= coupon.min_age;
+          const meetsMax = coupon.max_age === null || age <= coupon.max_age;
+
+          return meetsMin && meetsMax;
+        }
         case 'code':
           return !redeemedIds.includes(coupon.id);
         default:
