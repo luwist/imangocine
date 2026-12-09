@@ -1,6 +1,49 @@
 # Imango Cine
 
-Aplicación web para la gestión y venta de entradas de un cine multisala: catálogo de películas y funciones, selección de butacas en tiempo real, compra de candy bar, sistema de fidelización, cupones, preventa y panel de administración con reportes.
+Aplicación web para la gestión y venta de entradas de un cine multisala: catálogo de películas y funciones, selección de butacas en tiempo real, compra de candy bar, sistema de fidelización, cupones, preventa, listas de espera y panel de administración con reportes.
+
+## Funcionalidades
+
+### Cliente
+
+- **Compra como invitado o registrado.** Los invitados usan el inicio de sesión anónimo de Supabase, así que también tienen un identificador y sus órdenes quedan protegidas.
+- **Registro** con correo, nombre, apellido, fecha de nacimiento, tipo de sangre, color de ojos, días de vacaciones y avatar.
+- **Home** con las películas más vendidas en el hero, cartelera, preventa y próximos estrenos. Buscador con filtro por género (cada película puede tener varios).
+- **Detalle de película** con puntuación promedio y reseñas con estrellas, visibles antes de comprar. Los próximos estrenos muestran "Avisarme" en lugar de "Ver horarios".
+- **Compra en 4 pasos** (`/checkout`): horarios → butacas → comida → pago.
+  - Mapa de butacas en **tiempo real**: si otra persona está eligiendo o ya compró un asiento, se bloquea al instante.
+  - Butacas **VIP** (filas R, S y T) y **accesibles** (fila J), diferenciadas visualmente y con precio por tipo.
+  - Candy bar: productos por categoría y combos de entrada + comida a precio fijo.
+  - Cupones y descuento de primera compra; restricción de edad (+13 / +18) según la fecha de nacimiento.
+  - Pago con puntos de fidelización o con crédito de la cuenta, combinables con otros métodos.
+- **Entrada en PDF con QR**, que sirve tanto para la sala como para retirar el candy bar.
+- **Mis entradas**: historial, y cancelación con crédito en la cuenta.
+- **Mis películas**: historial visual con pósters, fechas y la calificación propia.
+- **Fidelización**: puntos acumulados por compra, canje por entradas o candy bar e historial de canjes.
+- **Proponer película**: cada cliente puede enviar una propuesta a la vez.
+- **Lista de espera** para funciones agotadas, con notificación push cuando se libera una butaca y la posición visible en el perfil.
+- **Reubicación**: si el cine cancela una función, el cliente recibe el crédito y puede reubicarse en otra función de la misma película.
+- **Notificaciones** dentro de la app y push (Firebase Cloud Messaging).
+- **PWA** instalable.
+
+### Administrador (`/admin`)
+
+- **Dashboard y reportes**: facturación por día y entradas vendidas, películas más vistas por semana y por mes, y producto del candy bar más vendido. Exportación a **PDF** y **Excel**.
+- **Películas**: alta con póster, sinopsis, duración, clasificación, géneros, estreno y preventa configurable por película.
+- **Funciones y salas**: formato (2D/3D/4D/5D) e idioma. La **sala se asigna automáticamente** según el formato y el horario libre, sin que dos funciones se solapen (con margen de 30 minutos entre una y otra).
+- **Productos, categorías y combos** del candy bar.
+- **Promociones**: cupón de primera compra con porcentaje configurable y cupones para mayores de 50 años.
+- **Fidelización**: puntos que cuesta cada recompensa.
+- **Propuestas de películas**: se aceptan (lleva al alta con los datos precargados) o se rechazan.
+- **Listas de espera**: cantidad de personas en espera por función.
+- **Cancelación de funciones** completas, con crédito automático a todos los compradores.
+- **Roles y permisos configurables**: se crean roles que acceden solo a ciertas secciones (por ejemplo, solo reportes) y se asignan a usuarios.
+- **Log de actividad**: quién creó, modificó o validó qué, con fecha y hora.
+
+### Empleado (`/employee`)
+
+- Validación de entradas y de retiro del candy bar por **lector de QR** o ingresando el **código a mano** si el lector falla.
+- Una vez validado, el QR deja de funcionar.
 
 ## Diagrama de base de datos
 
